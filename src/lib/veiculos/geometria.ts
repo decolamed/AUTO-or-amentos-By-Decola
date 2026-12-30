@@ -178,7 +178,7 @@ export function carro(cat: Categoria): Carro {
     faixa("coluna_c", inicioC, fim - 0.5, (x) => cinta(x) + 0.5, (x) => (x < fimTeto ? vidroAlto(x) : teto(x)), { vistas: ["traseira", ...T] });
   } else faixa("coluna_c", limVidro, fim - 0.5, (x) => cinta(x) + 0.5, (x) => (x < fimTeto ? vidroAlto(x) : teto(x)), { vistas: T });
   faixa("teto_l", inicioTeto, fimTeto, furgao ? (x) => (x < d2 ? vidroAlto(x) : teto(x) - 2.5) : vidroAlto, teto, { vistas: T });
-  paineis.forEach((q) => { if (q.chave.startsWith("teto_l")) q.chave = "teto"; });
+  
 
   // Traseira
   const lx = L - (p.tipo === "carro" ? 36 : 15), hL = ombro(L), br = rx + Ra - 3;
@@ -212,6 +212,9 @@ export function carro(cat: Categoria): Carro {
   // Maçanetas
   const maca = (x: number, lados?: string) => faixa("macaneta", x - 24, x - 8, (q) => cinta(q) - 14, (q) => cinta(q) - 10.5, { material: "preto", decorativo: true, fora: 0.7, nu: 2, nv: 1, lados });
   maca(d2); if (!simples && !furgao) maca(d3 - 2); if (p.correr) maca(d2 + 34, "d");
+
+  // Peças únicas que também aparecem de lado
+  for (const q of paineis) for (const unica of ["teto", "parachoque_d", "parachoque_t"]) if (q.chave.startsWith(unica === "teto" ? "teto_l_" : `${unica}_`)) q.chave = unica;
 
   const zr = W / 2 - 12;
   const rodas = LADOS.flatMap(([suf, z]) => [

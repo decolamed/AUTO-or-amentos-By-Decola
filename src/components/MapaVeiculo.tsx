@@ -26,7 +26,7 @@ export function MapaVeiculo({ categoria, cores, selecionada, aoTocar }: { catego
             {(Object.keys(VISTAS) as Vista[]).map((v) => (
               <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={`flex min-h-16 flex-col items-center justify-end gap-1 rounded-xl border bg-white p-1.5 text-[11px] font-medium leading-tight ${vista === v ? "border-marca ring-1 ring-marca" : "border-linha"}`}>
                 <Veiculo2D categoria={categoria} vista={v} cores={cores} prefixo="m" className="h-8 w-full" />
-                {VISTAS[v].replace("Lateral ", "Lado ")}
+                {VISTAS[v].replace("Lateral", "Lado").replace("esquerda", "esq.").replace("direita", "dir.")}
               </button>
             ))}
           </div>
