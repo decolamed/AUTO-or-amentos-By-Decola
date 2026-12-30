@@ -9,7 +9,7 @@ export const metadata = { title: "Sua conta" };
 export default async function Conta() {
   const { usuario, oficina, oficinas } = await contexto();
   return (
-    <>
+    <div className="max-w-3xl space-y-5">
       <h1 className="font-titulo text-3xl font-bold">Sua conta</h1>
       <section className="cartao">
         <p className="mb-4 text-sm text-apoio">{usuario.email}</p>
@@ -51,6 +51,6 @@ export default async function Conta() {
           </div>
         </details>
       </section>
-    </>
+    </div>
   );
 }

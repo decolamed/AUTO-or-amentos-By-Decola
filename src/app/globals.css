@@ -21,7 +21,7 @@
 }
 
 @layer components {
-  .cartao { @apply rounded-2xl border border-linha bg-white p-5; }
+  .cartao { @apply rounded-2xl border border-linha/70 bg-white p-5 shadow-[0_1px_3px_rgb(16_24_40/.06)]; }
   .rotulo { @apply mb-1.5 block text-sm font-medium; }
   .campo { @apply w-full min-h-12 rounded-xl border border-[#8b909b] bg-white px-3.5 text-base text-tinta; }
   .botao { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-marca px-5 text-base font-semibold text-white hover:bg-marca-escura disabled:opacity-60; }
@@ -38,3 +38,5 @@ dialog { max-height: 100dvh; }
 dialog::backdrop { background: rgb(0 0 0 / .6); }
 @media (prefers-reduced-motion: no-preference) { .girando { animation: girar 1s linear infinite; } }
 @keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .surgir { animation: surgir .5s cubic-bezier(.2,.8,.2,1) both; } }
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } }

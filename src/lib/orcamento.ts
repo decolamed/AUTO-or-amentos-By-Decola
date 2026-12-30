@@ -92,8 +92,9 @@ export function linkWhats(telefone: string, mensagem: string) {
   const destino = n.length === 10 || n.length === 11 ? `55${n}` : n.length >= 12 ? n : "";
   return `https://wa.me/${destino}?text=${encodeURIComponent(mensagem)}`;
 }
+export const MENSAGEM_PADRAO = "Olá, {cliente}! Aqui está o orçamento {numero} da {oficina}:\n{link}\n\nVocê pode ver os detalhes, aprovar ou recusar por essa página.";
 export function mensagemEnvio(modelo: string | null, v: { cliente: string; numero: string; oficina: string; link: string }) {
-  const m = (modelo?.trim() || "Olá, {cliente}! Aqui está o orçamento {numero} da {oficina}:\n{link}\n\nVocê pode ver os detalhes, aprovar ou recusar por essa página.")
+  const m = (modelo?.trim() || MENSAGEM_PADRAO)
     .replaceAll("{cliente}", v.cliente.split(" ")[0]).replaceAll("{numero}", v.numero).replaceAll("{oficina}", v.oficina);
   return m.includes("{link}") ? m.replaceAll("{link}", v.link) : `${m}\n${v.link}`;
 }

@@ -7,10 +7,11 @@ import { coresDasPecas, legenda, reais, subtotalPeca, totais, type Dados, type P
 import { descartar, emEdicao, enviar, guardar, ler, type Rascunho } from "@/lib/rascunhos";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { pecasDaCategoria } from "@/lib/veiculos/geometria";
-import { CATEGORIAS, nomePeca, type Categoria } from "@/lib/veiculos/tipos";
+import { nomePeca, type Categoria } from "@/lib/veiculos/tipos";
 import { EscolherVeiculo } from "./EscolherVeiculo";
 import { Fotos, type Foto } from "./Fotos";
 import { MapaVeiculo } from "./MapaVeiculo";
+import { OpcoesDesenho } from "./Miniatura";
 import { Legenda } from "./Partes";
 import { CampoValor, ServicosPeca } from "./ServicosPeca";
 import { Veiculo2D } from "./Veiculo2D";
@@ -138,7 +139,7 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
       {aviso && <p role="alert" className="aviso font-medium">{aviso}</p>}
 
       {passo === 0 && (
-        <>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <section className="cartao space-y-4"><h2 className="titulo">Cliente</h2>
             {campo("client_name", "Nome do cliente", { maxLength: 120, autoComplete: "off", required: true })}
             {campo("client_phone", "Telefone", { type: "tel", maxLength: 30, autoComplete: "off", placeholder: "(00) 00000-0000", required: true })}</section>
@@ -150,12 +151,12 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
               {campo("brand", "Marca", { maxLength: 40 })}{campo("model", "Modelo", { maxLength: 60 })}
               {campo("year", "Ano", { maxLength: 9, inputMode: "numeric" })}{campo("color", "Cor", { maxLength: 40 })}
               {campo("plate", "Placa", { maxLength: 10, autoCapitalize: "characters", style: { textTransform: "uppercase" } })}
-              <label><span className="rotulo">Desenho</span><select className="campo" value={dados.vehicle_category} onChange={(e) => trocarCategoria(e.target.value as Categoria)}>{Object.entries(CATEGORIAS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+              <label><span className="rotulo">Desenho</span><select className="campo" value={dados.vehicle_category} onChange={(e) => trocarCategoria(e.target.value as Categoria)}><OpcoesDesenho /></select></label>
             </div></section>
-        </>
+        </div>
       )}
       {passo === 1 && (
-        <>
+        <div className={`grid items-start gap-5 ${dados.parts.length ? "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : ""}`}>
           <section className="cartao space-y-4">
             <MapaVeiculo categoria={dados.vehicle_category} cores={cores} selecionada={aberta} aoTocar={setAberta} />
             <Legenda itens={legenda(dados.parts, catalogo.categorias)} />
@@ -167,10 +168,10 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
           </section>
           {dados.parts.length > 0 && <section className="cartao"><h2 className="titulo mb-2">Peças no orçamento</h2><ul className="divide-y divide-linha">{dados.parts.map((p) => (
             <li key={p.key}><button type="button" className="flex min-h-14 w-full items-center justify-between gap-3 py-2 text-left" onClick={() => setAberta(p.key)}><span><span className="block font-semibold">{p.name}</span><span className="text-sm text-apoio">{p.services.map((s) => s.name).join(", ") || "Sem serviço"}</span></span><span className="whitespace-nowrap font-medium tabular-nums">{reais(subtotalPeca(p))}</span></button></li>))}</ul></section>}
-        </>
+        </div>
       )}
       {passo === 2 && (
-        <>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
           <section className="cartao space-y-4"><h2 className="titulo">Valores</h2>
             {!dados.parts.length && <p className="text-apoio">Nenhum serviço adicionado ainda.</p>}
             <ul className="divide-y divide-linha">{dados.parts.map((p) => <li key={p.key} className="flex justify-between gap-3 py-2"><span>{p.name}</span><span className="whitespace-nowrap tabular-nums">{reais(subtotalPeca(p))}</span></li>)}</ul>
@@ -183,7 +184,7 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
             <label className="block"><span className="rotulo">Garantia</span><input className="campo" maxLength={500} value={dados.warranty} onChange={(e) => mudar({ warranty: e.target.value })} /></label>
             <label className="block"><span className="rotulo">Observações</span><textarea className="campo py-3" rows={4} maxLength={3000} value={dados.notes} onChange={(e) => mudar({ notes: e.target.value })} /></label></section>
           <section className="cartao"><h2 className="titulo mb-3">Fotos gerais do veículo</h2>{fotosDe(null)}</section>
-        </>
+        </div>
       )}
       <div className="flex items-center gap-3">
         {passo > 0 ? <button type="button" className="botao-claro min-h-12" onClick={() => ir(passo - 1)}>Voltar</button> : <Link className="botao-claro min-h-12" href="/orcamentos">Sair</Link>}

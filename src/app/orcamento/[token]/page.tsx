@@ -41,9 +41,10 @@ export default async function Portal({ params }: Props) {
           <p className="font-titulo text-2xl font-bold">{of.name}</p>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
+      <main className="mx-auto max-w-6xl space-y-5 px-5 py-6 md:px-8">
         <div className="flex items-center justify-between gap-3"><h1 className="font-titulo text-3xl font-bold">Orçamento {o.code}</h1><Etiqueta status={o.status} /></div>
         <VisaoOrcamento doc={doc} />
+        <div className="grid items-start gap-5 lg:grid-cols-3">
         {o.status === "sent" ? <Responder token={token} versao={o.version} /> : (
           <section className="cartao"><h2 className="titulo">{o.status === "approved" ? "Orçamento aprovado" : o.status === "declined" ? "Orçamento recusado" : o.status === "expired" ? "Orçamento vencido" : "Em preparação"}</h2>
             <p className="mt-1">{o.answered_at ? `Resposta registrada em ${dataHoraBR(o.answered_at)}. ` : ""}Para mudar algo, fale com a oficina.</p></section>
@@ -55,6 +56,7 @@ export default async function Portal({ params }: Props) {
           {of.extra_info && <p className="whitespace-pre-line">{of.extra_info}</p>}
           {zap && <a className="botao-claro mt-3" target="_blank" rel="noopener noreferrer" href={linkWhats(zap, `Olá! Tenho uma dúvida sobre o orçamento ${o.code}.`)}>Falar no WhatsApp</a>}
         </section>
+        </div>
         <p className="text-center text-sm text-apoio">Auto Orçamentos by Decola</p>
       </main>
     </>
