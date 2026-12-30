@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { apagarConta, mudarSenha, sairDaOficina, salvarNome, trocarOficina } from "@/app/acoes";
 import { Campo, CampoSenha, Formulario } from "@/components/Formulario";
+import { BotaoInstalar } from "@/components/Instalar";
 import { Sair } from "@/components/Sair";
 import { contexto, NOME_PAPEL } from "@/lib/contexto";
 
@@ -39,6 +40,7 @@ export default async function Conta() {
         </ul>
         <Link href="/nova-oficina" className="botao-claro mt-3">Cadastrar outra oficina</Link>
       </section>
+      <section className="cartao"><h2 className="titulo mb-1">Aplicativo</h2><p className="mb-4 text-apoio">Deixe o Auto Orçamentos na tela inicial para abrir com um toque.</p><BotaoInstalar className="botao-claro w-full min-h-12" /></section>
       <Sair />
       <section className="cartao">
         <details>

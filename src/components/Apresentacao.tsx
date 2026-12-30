@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { concluirApresentacao } from "@/app/acoes";
 import { nomePeca } from "@/lib/veiculos/tipos";
+import { BotaoInstalar } from "./Instalar";
 import { Icone, type NomeIcone } from "./Icone";
 import { Veiculo2D } from "./Veiculo2D";
 
@@ -70,6 +71,21 @@ function Onde({ gerente }: { gerente: boolean }) {
   return <ul className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">{l.map(([i, t, d], n) => <li key={t} className={`surgir p-4 ${cartaoClaro}`} style={{ animationDelay: `${n * 120}ms` }}><span className="grid size-10 place-items-center rounded-xl bg-carvao text-white"><Icone nome={i} grosso={i === "novo"} /></span><span className="mt-3 block font-semibold">{t}</span><span className="text-sm text-apoio">{d}</span></li>)}</ul>;
 }
 
+function TelaInicial() {
+  return (
+    <div className="mx-auto w-full max-w-sm">
+      <div className="mx-auto w-56 rounded-[2.2rem] border-[7px] border-[#2b2e34] bg-linear-to-b from-[#31435c] to-[#121a26] p-4 pb-6 shadow-2xl" aria-hidden>
+        <div className="mx-auto mb-5 h-1.5 w-14 rounded-full bg-white/30" />
+        <div className="grid grid-cols-3 gap-3.5">{Array.from({ length: 9 }, (_, n) => n === 4
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <span key={n} className="surgir text-center" style={{ animationDelay: "350ms" }}><img src="/icones/icone-192.png" alt="" className="aspect-square w-full rounded-2xl ring-2 ring-white" /><span className="mt-1 block text-[10px] font-semibold">Orçamentos</span></span>
+          : <span key={n} className="block aspect-square rounded-2xl bg-white/14" />)}</div>
+      </div>
+      <div className="mt-5"><BotaoInstalar className="botao w-full min-h-13 !bg-white !text-tinta" /></div>
+    </div>
+  );
+}
+
 export function Apresentacao({ nome, oficina, logo, gerente, rever }: { nome: string; oficina: string; logo: string | null; gerente: boolean; rever: boolean }) {
   const router = useRouter(), [i, setI] = useState(0), [saindo, setSaindo] = useState(false), [erro, setErro] = useState(""), toque = useRef<[number, number] | null>(null), titulo = useRef<HTMLHeadingElement>(null);
   const cenas: { titulo: string; texto: string; arte: React.ReactNode }[] = [
@@ -82,6 +98,7 @@ export function Apresentacao({ nome, oficina, logo, gerente, rever }: { nome: st
     { titulo: "Envie pelo WhatsApp", texto: "O cliente abre o link, vê tudo e aprova ou recusa. Você também pode mandar em PDF ou imagem.", arte: <Conversa oficina={oficina} logo={logo} /> },
     { titulo: "Acompanhe até a entrega", texto: "A resposta do cliente aparece no Início. Depois, é só atualizar o andamento do serviço.", arte: <Caminho /> },
     { titulo: "Onde fica cada coisa", texto: "Estes são os botões principais. Toda a equipe vê os mesmos orçamentos.", arte: <Onde gerente={gerente} /> },
+    { titulo: "Deixe na tela inicial", texto: "Instale para abrir com um toque, como qualquer aplicativo. É opcional e não ocupa quase nada.", arte: <TelaInicial /> },
   ];
   const ultima = i === cenas.length - 1, guiado = gerente && !rever;
   const sair = useCallback(async () => {

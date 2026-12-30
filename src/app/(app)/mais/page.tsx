@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icone } from "@/components/Icone";
+import { BotaoInstalar } from "@/components/Instalar";
 import { Sair } from "@/components/Sair";
 import { contexto, NOME_PAPEL } from "@/lib/contexto";
 import { CADASTROS, DA_OFICINA, PESSOAIS, type ItemMenu } from "@/lib/menu";
@@ -24,6 +25,7 @@ export default async function Menu() {
       <Link href="/conta" className="flex items-center gap-4 rounded-2xl bg-grafite p-4 text-white">
         <span className="grid size-14 shrink-0 place-items-center rounded-full bg-marca font-titulo text-2xl font-bold">{iniciais}</span>
         <span className="min-w-0 flex-1"><span className="block truncate text-lg font-semibold">{usuario.nome}</span><span className="block truncate text-sm text-zinc-300">{NOME_PAPEL[papel]}, {oficina.name}</span></span><Icone nome="seta" className="size-5 text-zinc-400" /></Link>
+      <BotaoInstalar className="botao-claro w-full min-h-13 text-base" />
       {grupo("Cadastros", CADASTROS)}{grupo("Oficina", DA_OFICINA)}{grupo("Você", PESSOAIS)}
       <Sair />
     </div>
