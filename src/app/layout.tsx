@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
+import { Atualizador } from "@/components/Atualizador";
+import { Confirmacao } from "@/components/Confirmacao";
 import { CAPTURA } from "@/components/captura";
 
 const texto = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--fonte-texto" });
@@ -17,5 +19,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#111214" };
 
 export default function Raiz({ children }: { children: React.ReactNode }) {
-  return <html lang="pt-BR" className={`${texto.variable} ${titulo.variable}`}><body><script dangerouslySetInnerHTML={{ __html: CAPTURA }} />{children}</body></html>;
+  return <html lang="pt-BR" className={`${texto.variable} ${titulo.variable}`}><body><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><Atualizador />{children}<Confirmacao /></body></html>;
 }

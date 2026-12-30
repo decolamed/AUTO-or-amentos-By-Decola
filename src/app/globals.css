@@ -35,6 +35,10 @@
   .campo { @apply w-full min-h-12 rounded-xl border border-[#8b909b] bg-white px-3.5 text-base text-tinta; }
   .botao { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-marca px-5 text-base font-semibold text-white hover:bg-marca-escura disabled:opacity-60; }
   .botao-claro { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-[#8b909b] bg-white px-4 text-sm font-semibold text-tinta hover:bg-fundo disabled:opacity-60; }
+  .caixa-pergunta { animation: pergunta .18s ease-out; }
+  .caixa-pergunta::backdrop { background: rgb(0 0 0 / .6); }
+  @keyframes pergunta { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+  @media (prefers-reduced-motion: reduce) { .caixa-pergunta { animation: none; } }
   .trilha-cor { @apply h-7 w-full cursor-pointer appearance-none rounded-full border border-black/10; }
   .trilha-cor::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; border-radius: 999px; background: var(--cor); border: 4px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 2px 6px rgb(0 0 0 / .3); }
   .trilha-cor::-moz-range-thumb { width: 26px; height: 26px; border-radius: 999px; background: var(--cor); border: 4px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 2px 6px rgb(0 0 0 / .3); }

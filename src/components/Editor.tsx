@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Catalogo } from "@/lib/dados";
+import { confirmar } from "./Confirmacao";
 import { coresDasPecas, legenda, reais, subtotalPeca, totais, type Dados, type Peca } from "@/lib/orcamento";
 import { descartar, emEdicao, enviar, guardar, ler, type Rascunho } from "@/lib/rascunhos";
 import { supabaseNavegador } from "@/lib/supabase/client";
@@ -82,13 +83,13 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
   const ir = (n: number) => { setPasso(n); setAviso(""); window.scrollTo({ top: 0 }); };
   const listaPecas = useMemo(() => pecasDaCategoria(dados.vehicle_category), [dados.vehicle_category]);
 
-  function trocarCategoria(c: Categoria) {
+  async function trocarCategoria(c: Categoria) {
     const validas = new Set(pecasDaCategoria(c)), fora = dados.parts.filter((p) => !p.key.startsWith("x_") && !validas.has(p.key));
-    if (fora.length && !window.confirm(`Este desenho não tem: ${fora.map((p) => p.name).join(", ")}. Os serviços continuam no orçamento, mas não aparecem no desenho. Trocar assim mesmo?`)) return false;
+    if (fora.length && !(await confirmar({ titulo: "Trocar o desenho?", texto: `O novo não tem: ${fora.map((p) => p.name).join(", ")}. Os serviços continuam no orçamento, mas não aparecem no desenho.`, acao: "Trocar desenho", icone: "carro" }))) return false;
     mudar({ vehicle_category: c }); return true;
   }
-  function escolherVeiculo(v: { brand: string; model: string; category: Categoria }, novo?: boolean) {
-    if (v.category !== dados.vehicle_category && !trocarCategoria(v.category)) return;
+  async function escolherVeiculo(v: { brand: string; model: string; category: Categoria }, novo?: boolean) {
+    if (v.category !== dados.vehicle_category && !(await trocarCategoria(v.category))) return;
     mudar({ brand: v.brand, model: v.model }); setEscolhendo(false);
     if (novo) {
       setVeiculos((l) => [...l, { id: crypto.randomUUID(), ...v, year_from: null, year_to: null }]);
@@ -132,7 +133,7 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
           <span className={`grid size-6 place-items-center rounded-full text-xs ${passo === i ? "bg-marca text-white" : "bg-zinc-200"}`}>{i + 1}</span>{n}</button></li>))}</ol>
       {situacao.tipo === "conflito" && (
         <div className="aviso space-y-3"><p className="font-semibold">Outra pessoa alterou este orçamento enquanto você editava.</p><p>Nada foi apagado. Escolha qual versão deve ficar.</p>
-          <div className="flex flex-wrap gap-2"><button type="button" className="botao-claro" onClick={() => { if (window.confirm("Descartar as suas alterações?")) void resolver(false); }}>Ver a versão da equipe</button><button type="button" className="botao-claro" onClick={() => { if (window.confirm("A sua versão vai substituir a da equipe. Continuar?")) void resolver(true); }}>Manter a minha</button></div></div>
+          <div className="flex flex-wrap gap-2"><button type="button" className="botao-claro" onClick={async () => { if (await confirmar({ titulo: "Descartar suas alterações?", texto: "Você passa a ver a versão salva pela equipe.", acao: "Descartar as minhas", perigo: true })) void resolver(false); }}>Ver a versão da equipe</button><button type="button" className="botao-claro" onClick={async () => { if (await confirmar({ titulo: "Manter a sua versão?", texto: "Ela vai substituir a que a equipe salvou.", acao: "Manter a minha", icone: "orcamentos" })) void resolver(true); }}>Manter a minha</button></div></div>
       )}
       {situacao.tipo === "erro" && <div className="aviso space-y-2"><p>{situacao.mensagem}</p>{situacao.login ? <a className="botao-claro" href="/entrar">Entrar de novo</a> : <button type="button" className="botao-claro" onClick={() => void salvar()}>Tentar de novo</button>}</div>}
       {recuperado && situacao.tipo !== "conflito" && <p className="aviso">Recuperamos alterações que estavam guardadas neste aparelho.</p>}

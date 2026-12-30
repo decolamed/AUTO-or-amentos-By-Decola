@@ -33,7 +33,7 @@ export default async function Conta() {
               <div><p className="font-semibold">{o.oficina.name}</p><p className="text-sm text-apoio">{NOME_PAPEL[o.papel]}{o.oficina.id === oficina.id && ", em uso"}</p></div>
               <div className="flex flex-wrap gap-2">
                 {o.oficina.id !== oficina.id && <form action={trocarOficina}><input type="hidden" name="id" value={o.oficina.id} /><button className="botao-claro">Usar</button></form>}
-                <Formulario className="" claro acao={sairDaOficina} botao="Sair da oficina" confirmar={`Sair da ${o.oficina.name}? Você perde o acesso, e os orçamentos continuam com a equipe. Para voltar, vai precisar de um novo convite.`}><input type="hidden" name="id" value={o.oficina.id} /></Formulario>
+                <Formulario className="" claro acao={sairDaOficina} botao="Sair da oficina" confirmar={{ titulo: `Sair da ${o.oficina.name}?`, texto: "Você perde o acesso, e os orçamentos continuam com a equipe. Para voltar, vai precisar de um novo convite.", acao: "Sair da oficina", perigo: true, icone: "sair" }}><input type="hidden" name="id" value={o.oficina.id} /></Formulario>
               </div>
             </li>
           ))}
@@ -47,7 +47,7 @@ export default async function Conta() {
           <summary className="cursor-pointer font-semibold">Apagar minha conta</summary>
           <div className="mt-4 space-y-4">
             <p className="text-sm">Seu perfil e seu login são apagados para sempre. Os orçamentos continuam na oficina. Se você é o único gerente, coloque antes outra pessoa como gerente, em Equipe.</p>
-            <Formulario acao={apagarConta} botao="Apagar minha conta" claro confirmar="Apagar sua conta para sempre? Isso não pode ser desfeito.">
+            <Formulario acao={apagarConta} botao="Apagar minha conta" claro confirmar={{ titulo: "Apagar sua conta para sempre?", texto: "Isso não pode ser desfeito.", acao: "Apagar minha conta", perigo: true }}>
               <CampoSenha rotulo="Digite sua senha para confirmar" name="senha_apagar" />
             </Formulario>
           </div>
