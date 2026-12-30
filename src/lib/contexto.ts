@@ -35,7 +35,7 @@ export const contexto = cache(async () => {
   const escolhida = (await cookies()).get(COOKIE_OFICINA)?.value;
   const ativa = oficinas.find((o) => o.oficina.id === escolhida) ?? oficinas[0];
   return {
-    supabase, usuario: { id: user.id, email: user.email ?? "", nome: perfil.data?.full_name || "Usuário", apresentado: !!perfil.data?.onboarded_at },
+    supabase, usuario: { id: user.id, email: user.email ?? "", nome: String(perfil.data?.full_name || "Usuário"), apresentado: !!perfil.data?.onboarded_at },
     oficina: ativa.oficina, papel: ativa.papel, gerente: ativa.papel === "manager", oficinas,
   };
 });
