@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "./Confirmacao";
 import { useState } from "react";
 import { salvarLogo, type Estado } from "@/app/acoes";
 import { supabaseNavegador } from "@/lib/supabase/client";
@@ -37,7 +38,7 @@ export function EnviarLogo({ oficinaId, atual }: { oficinaId: string; atual: str
             onChange={(e) => { const a = e.target.files?.[0]; e.target.value = ""; if (a) void enviar(a); }} />
         </label>
         {atual && <button type="button" className="botao-claro" disabled={ocupado}
-          onClick={() => { if (window.confirm("Remover a logo?")) void executar(() => salvarLogo(null)); }}>Remover</button>}
+          onClick={async () => { if (await confirmar({ titulo: "Remover a logo?", texto: "Os orçamentos passam a sair sem ela.", acao: "Remover logo", perigo: true })) void executar(() => salvarLogo(null)); }}>Remover</button>}
       </div>
       <p aria-live="polite" className={`mt-2 text-sm font-medium ${estado?.erro ? "text-marca-escura" : "text-green-800"}`}>{estado?.erro ?? estado?.ok}</p>
     </div>

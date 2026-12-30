@@ -28,11 +28,11 @@ export default async function Equipe() {
                 {gerente && !eu && (
                   <div className="flex flex-wrap gap-2">
                     <Formulario className="" claro acao={mudarPapel} botao={papel === "manager" ? "Tornar funcionário" : "Tornar gerente"}
-                      confirmar={papel === "manager" ? `Tirar o acesso de gerente de ${nome}?` : `${nome} poderá mudar as configurações e a equipe. Tornar gerente?`}>
+                      confirmar={papel === "manager" ? { titulo: "Tirar o acesso de gerente?", texto: `${nome} continua na equipe como funcionário.`, acao: "Tirar acesso", icone: "equipe" } : { titulo: `Tornar ${nome} gerente?`, texto: "Essa pessoa poderá mudar as configurações e a equipe.", acao: "Tornar gerente", icone: "equipe" }}>
                       <input type="hidden" name="id" value={m.user_id} />
                       <input type="hidden" name="papel" value={papel === "manager" ? "employee" : "manager"} />
                     </Formulario>
-                    <Formulario className="" claro acao={removerMembro} botao="Remover" confirmar={`Remover ${nome} da oficina?`}>
+                    <Formulario className="" claro acao={removerMembro} botao="Remover" confirmar={{ titulo: `Remover ${nome}?`, texto: "Essa pessoa perde o acesso à oficina.", acao: "Remover da oficina", perigo: true }}>
                       <input type="hidden" name="id" value={m.user_id} />
                     </Formulario>
                   </div>
@@ -66,7 +66,7 @@ export default async function Equipe() {
                   <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div><p className="font-medium">{NOME_PAPEL[c.role as Papel]}</p>
                       <p className="text-sm text-apoio">Usado {c.uses} de {c.max_uses}. Vale até {data(c.expires_at)}.</p></div>
-                    <Formulario className="" claro acao={revogarConvite} botao="Cancelar convite" confirmar="Cancelar este convite? O link deixa de funcionar.">
+                    <Formulario className="" claro acao={revogarConvite} botao="Cancelar convite" confirmar={{ titulo: "Cancelar este convite?", texto: "O link deixa de funcionar.", acao: "Cancelar convite", perigo: true }}>
                       <input type="hidden" name="id" value={c.id} />
                     </Formulario>
                   </li>

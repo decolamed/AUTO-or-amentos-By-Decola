@@ -1,4 +1,5 @@
 "use client";
+import { confirmar } from "./Confirmacao";
 import { useEffect, useRef, useState } from "react";
 import { nomeDaPeca } from "@/lib/orcamento";
 import { supabaseNavegador } from "@/lib/supabase/client";
@@ -64,7 +65,7 @@ export function Fotos({ orcamento, org, peca, todas, pecas, fotos, mudar, antes 
     else mudar((l) => l.map((x) => (x.id === f.id ? { ...x, caption } : x)));
   }
   async function remover(f: Foto) {
-    if (!window.confirm("Excluir esta foto? Ela não pode ser recuperada.")) return;
+    if (!(await confirmar({ titulo: "Excluir esta foto?", texto: "Ela não pode ser recuperada.", acao: "Excluir foto", perigo: true }))) return;
     setErro("");
     const sb = supabaseNavegador(), { data, error } = await sb.from("budget_photos").delete().eq("id", f.id).select("id");
     if (error || !data?.length) return setErro("Não foi possível excluir a foto.");

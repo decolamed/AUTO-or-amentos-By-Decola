@@ -2,20 +2,21 @@
 
 import { startTransition, useActionState, useState } from "react";
 import type { Estado } from "@/app/acoes";
+import { confirmar, type Pergunta } from "./Confirmacao";
 
 type Props = {
   acao: (e: Estado, f: FormData) => Promise<Estado>;
-  children?: React.ReactNode; botao: string; claro?: boolean; confirmar?: string; className?: string;
+  children?: React.ReactNode; botao: string; claro?: boolean; confirmar?: Pergunta; className?: string;
 };
 
-export function Formulario({ acao, children, botao, claro, confirmar, className = "space-y-4" }: Props) {
+export function Formulario({ acao, children, botao, claro, confirmar: pergunta, className = "space-y-4" }: Props) {
   const [estado, enviar, enviando] = useActionState(acao, null);
   return (
     // onSubmit em vez de action: assim o que foi digitado não some quando há erro.
-    <form className={className} action={enviar} onSubmit={(e) => {
+    <form className={className} action={enviar} onSubmit={async (e) => {
       e.preventDefault();
-      if (confirmar && !window.confirm(confirmar)) return;
       const dados = new FormData(e.currentTarget);
+      if (pergunta && !(await confirmar(pergunta))) return;
       startTransition(() => enviar(dados));
     }}>
       {children}

@@ -40,7 +40,7 @@ export default async function Detalhe({ params }: { params: Promise<{ id: string
         { nome: "Resumo", conteudo: <>
           <VisaoOrcamento doc={doc} semFotos />
           <section className="cartao"><h2 className="titulo mb-3">Status</h2><Formulario key={b.status} acao={mudarStatus} botao="Atualizar status" claro><input type="hidden" name="id" value={id} /><select name="status" className="campo" aria-label="Status" defaultValue={b.status}>{Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.nome}</option>)}</select></Formulario></section>
-          <Formulario claro acao={excluirOrcamento} botao="Excluir orçamento" confirmar={`Excluir ${b.code}? Você pode recuperar depois em Orçamentos, Excluídos.`}><input type="hidden" name="id" value={id} /></Formulario></> },
+          <Formulario claro acao={excluirOrcamento} botao="Excluir orçamento" confirmar={{ titulo: `Excluir ${b.code}?`, texto: "Você pode recuperar depois em Orçamentos, Excluídos.", acao: "Excluir orçamento", perigo: true }}><input type="hidden" name="id" value={id} /></Formulario></> },
         { nome: `Fotos (${a.fotos.length})`, conteudo: <section className="cartao"><FotosOrcamento id={id} org={oficina.id} fotos={a.fotos} pecas={a.pecas} /></section> },
         { nome: "Andamento", conteudo: b.status === "approved" || b.execution ? (
           <section className="cartao space-y-5"><Formulario key={b.execution ?? ""} acao={atualizarExecucao} botao="Atualizar andamento"><input type="hidden" name="id" value={id} />

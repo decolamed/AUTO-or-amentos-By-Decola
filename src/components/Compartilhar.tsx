@@ -25,7 +25,7 @@ export function Compartilhar({ id, token, doc, logo, modelo }: { id: string; tok
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="botao-claro" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopiado(true); } catch { setCopiado(false); } }}>{copiado ? "Copiado" : "Copiar link"}</button>
                   <a className="botao-claro" href={link} target="_blank" rel="noopener noreferrer">Ver como cliente</a>
-                  <Formulario className="contents" claro acao={cancelarLink} botao="Cancelar link" confirmar="O cliente perde o acesso por este link. Cancelar?"><input type="hidden" name="id" value={id} /></Formulario>
+                  <Formulario className="contents" claro acao={cancelarLink} botao="Cancelar link" confirmar={{ titulo: "Cancelar o link?", texto: "O cliente perde o acesso ao orçamento por este link.", acao: "Cancelar link", perigo: true }}><input type="hidden" name="id" value={id} /></Formulario>
                 </div>
               </>
             ) : (
