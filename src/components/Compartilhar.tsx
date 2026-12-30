@@ -8,7 +8,7 @@ import { Formulario } from "./Formulario";
 
 export function Compartilhar({ id, token, doc, logo, modelo }: { id: string; token: string | null; doc: Documento; logo: string | null; modelo: string | null }) {
   const [aberto, setAberto] = useState(false), [copiado, setCopiado] = useState(false);
-  const { orcamento: o, oficina } = doc, link = token && typeof window !== "undefined" ? `${window.location.origin}/o/${token}` : "";
+  const { orcamento: o, oficina } = doc, link = token && typeof window !== "undefined" ? `${window.location.origin}/orcamento/${token}` : "";
   const mensagem = mensagemEnvio(modelo, { cliente: o.client_name, numero: o.code, oficina: oficina.name, link });
   return (
     <>

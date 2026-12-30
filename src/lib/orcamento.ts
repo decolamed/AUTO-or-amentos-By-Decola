@@ -33,6 +33,8 @@ export const dadosVazios = (notes = ""): Dados => ({
   notes, warranty: "", valid_until: "", discount_type: "fixed", discount_value: 0, parts: [],
 });
 
+/** Link do cliente: número do orçamento e código, como 0001-k7m2xq9p. */
+export const LINK_CLIENTE = /^\d{4,9}-[a-z0-9]{8}$/;
 export const subtotalPeca = (p: Peca) => p.services.reduce((a, s) => a + s.amount, 0);
 export function totais(d: Pick<Dados, "parts" | "discount_type" | "discount_value">) {
   const subtotal = d.parts.reduce((a, p) => a + subtotalPeca(p), 0);
@@ -91,7 +93,7 @@ export function linkWhats(telefone: string, mensagem: string) {
   return `https://wa.me/${destino}?text=${encodeURIComponent(mensagem)}`;
 }
 export function mensagemEnvio(modelo: string | null, v: { cliente: string; numero: string; oficina: string; link: string }) {
-  const m = (modelo?.trim() || "Olá, {cliente}! Segue o orçamento {numero} da {oficina}. Você pode ver os detalhes e responder por aqui: {link}")
+  const m = (modelo?.trim() || "Olá, {cliente}! Aqui está o orçamento {numero} da {oficina}:\n{link}\n\nVocê pode ver os detalhes, aprovar ou recusar por essa página.")
     .replaceAll("{cliente}", v.cliente.split(" ")[0]).replaceAll("{numero}", v.numero).replaceAll("{oficina}", v.oficina);
   return m.includes("{link}") ? m.replaceAll("{link}", v.link) : `${m}\n${v.link}`;
 }
