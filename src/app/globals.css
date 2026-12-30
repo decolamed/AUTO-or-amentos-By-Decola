@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marca: #d90a12;
+  --color-marca-escura: #a8060d;
+  --color-carvao: #111214;
+  --color-grafite: #1d1f23;
+  --color-tinta: #17181b;
+  --color-apoio: #5a5e67;
+  --color-linha: #dfe1e6;
+  --color-fundo: #f3f4f6;
+  --font-sans: var(--fonte-texto), system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-carvao); }
+  body { @apply bg-fundo text-tinta font-sans antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+}
+
+@layer components {
+  .cartao { @apply rounded-2xl border border-linha bg-white p-5; }
+  .rotulo { @apply mb-1.5 block text-sm font-medium; }
+  .campo { @apply w-full min-h-12 rounded-xl border border-[#8b909b] bg-white px-3.5 text-base text-tinta; }
+  .botao { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-marca px-5 text-base font-semibold text-white hover:bg-marca-escura disabled:opacity-60; }
+  .botao-claro { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-[#8b909b] bg-white px-4 text-sm font-semibold text-tinta hover:bg-fundo disabled:opacity-60; }
+  .titulo { @apply font-titulo text-2xl font-bold; }
+}

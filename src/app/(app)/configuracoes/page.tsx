@@ -1,0 +1,37 @@
+import { redirect } from "next/navigation";
+import { salvarOficina } from "@/app/acoes";
+import { EnviarLogo } from "@/components/EnviarLogo";
+import { Campo, Formulario } from "@/components/Formulario";
+import { contexto, urlLogo } from "@/lib/contexto";
+
+export const metadata = { title: "Oficina" };
+
+export default async function Configuracoes() {
+  const { oficina: o, gerente } = await contexto();
+  if (!gerente) redirect("/");
+  return (
+    <>
+      <h1 className="font-titulo text-3xl font-bold">Dados da oficina</h1>
+      <p className="text-apoio">Essas informações vão aparecer nos orçamentos enviados aos clientes.</p>
+      <section className="cartao"><h2 className="titulo mb-4">Logo</h2><EnviarLogo oficinaId={o.id} atual={urlLogo(o.logo_path)} /></section>
+      <section className="cartao">
+        <Formulario key={o.id} acao={salvarOficina} botao="Salvar">
+          <Campo rotulo="Nome comercial" name="name" defaultValue={o.name} required minLength={2} maxLength={80} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo rotulo="Telefone" name="phone" type="tel" defaultValue={o.phone ?? ""} maxLength={30} />
+            <Campo rotulo="WhatsApp" name="whatsapp" type="tel" defaultValue={o.whatsapp ?? ""} maxLength={30} />
+          </div>
+          <Campo rotulo="Endereço" name="address" defaultValue={o.address ?? ""} maxLength={240} />
+          <Campo rotulo="E-mail" name="email" type="email" defaultValue={o.email ?? ""} maxLength={160} />
+          <label className="block"><span className="rotulo">Informações adicionais</span>
+            <textarea name="extra_info" className="campo py-3" rows={3} maxLength={600} defaultValue={o.extra_info ?? ""} /></label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo rotulo="Prefixo dos orçamentos" name="budget_prefix" defaultValue={o.budget_prefix} required maxLength={6} pattern="[A-Za-z0-9]{1,6}" dica={`Exemplo: ${o.budget_prefix}-0001`} />
+            <label className="block"><span className="rotulo">Cor dos documentos</span>
+              <input type="color" name="brand_color" defaultValue={o.brand_color} className="campo p-1.5" /></label>
+          </div>
+        </Formulario>
+      </section>
+    </>
+  );
+}
