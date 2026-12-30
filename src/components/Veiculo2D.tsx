@@ -23,7 +23,7 @@ export function Veiculo2D({ categoria, vista, cores, selecionada, aoTocar, class
         const l = f.chave ? cores[f.chave] : undefined, ativa = !!f.chave && f.chave === selecionada;
         return (
           <path key={i} d={f.d} fill={preenchimento(l, f.fundo, pre)} stroke={ativa ? "#d90a12" : f.largura ? f.traco : "none"} strokeWidth={ativa ? 3.5 : f.largura} strokeLinejoin="round" strokeLinecap="round"
-            className={aoTocar && f.chave ? "cursor-pointer transition-[filter] hover:brightness-90" : f.chave ? undefined : "pointer-events-none"}
+            className={aoTocar && f.chave ? "cursor-pointer transition-[filter] hover:brightness-90" : undefined} pointerEvents={f.chave ? undefined : "none"}
             onClick={aoTocar && f.chave ? () => aoTocar(f.chave!) : undefined}>
             {f.chave && <title>{nomePeca(f.chave)}</title>}
           </path>
