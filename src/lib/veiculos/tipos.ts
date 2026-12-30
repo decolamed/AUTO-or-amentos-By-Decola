@@ -22,7 +22,7 @@ const COM_LADO: Record<string, string> = {
   vidro_l: "Vidro lateral traseiro", saia: "Caixa de ar", lateral: "Lateral", porta_correr: "Porta de correr",
   cacamba_l: "Lateral da caçamba", roda_d: "Roda dianteira", roda_t: "Roda traseira",
 };
-const MASCULINO = /^(paralama|retrovisor|farol|vidro)/;
+const MASCULINO = /^(paralama|retrovisor|farol|vidro_l)/;
 
 export function nomePeca(chave: string) {
   if (NOMES[chave]) return NOMES[chave];
