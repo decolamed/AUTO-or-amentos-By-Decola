@@ -21,7 +21,7 @@ export function MapaVeiculo({ categoria, cores, selecionada, aoTocar }: { catego
       {falhou && <p className="mb-2 text-sm text-apoio">Este aparelho não conseguiu abrir o 3D. Use as vistas 2D.</p>}
       {tresD ? <Veiculo3D categoria={categoria} cores={cores} aoTocar={aoTocar} aoFalhar={() => { setTresD(false); setFalhou(true); }} /> : (
         <>
-          <Veiculo2D categoria={categoria} vista={vista} cores={cores} selecionada={selecionada} aoTocar={aoTocar} prefixo="g" className="mx-auto h-52 w-full sm:h-64 xl:h-80" />
+          <Veiculo2D categoria={categoria} vista={vista} cores={cores} selecionada={selecionada} aoTocar={aoTocar} prefixo="g" className="mx-auto h-52 w-full sm:h-64" />
           <div className="mt-3 grid grid-cols-5 gap-1.5">
             {(Object.keys(VISTAS) as Vista[]).map((v) => (
               <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={`flex min-h-16 flex-col items-center justify-end gap-1 rounded-xl border bg-white p-1.5 text-[11px] font-medium leading-tight ${vista === v ? "border-marca ring-1 ring-marca" : "border-linha"}`}>

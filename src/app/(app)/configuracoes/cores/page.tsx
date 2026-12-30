@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { alternarCategoria, salvarCategoria } from "@/app/acoes-orcamento";
 import { Campo, Formulario } from "@/components/Formulario";
 import { Cor } from "@/components/Partes";
+import { SeletorCor } from "@/components/SeletorCor";
 import { contexto } from "@/lib/contexto";
 
 export const metadata = { title: "Cores dos serviços" };
@@ -11,7 +12,7 @@ export default async function Cores() {
   const { data, error } = await supabase.from("service_categories").select("id, name, color, description, active").eq("organization_id", oficina.id).order("position");
   if (error) throw new Error("Não foi possível carregar as cores.");
   const campos = (x?: (typeof data)[number]) => <>{x && <input type="hidden" name="id" value={x.id} />}
-    <Campo rotulo="Nome" name="nome" defaultValue={x?.name} required maxLength={40} placeholder="Ex.: Polimento" /><label className="block"><span className="rotulo">Cor</span><input type="color" name="cor" className="campo p-1.5" defaultValue={x?.color ?? "#1f9d55"} /></label>
+    <Campo rotulo="Nome" name="nome" defaultValue={x?.name} required maxLength={40} placeholder="Ex.: Polimento" /><div><span className="rotulo">Cor</span><SeletorCor rotulo="Cor da categoria" name="cor" inicial={x?.color ?? "#15803D"} /></div>
     <Campo rotulo="Para que serve (opcional)" name="descricao" defaultValue={x?.description ?? ""} maxLength={160} /></>;
   return (
     <div className="max-w-3xl space-y-5">

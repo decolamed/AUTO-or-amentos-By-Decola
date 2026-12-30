@@ -6,6 +6,7 @@ import { mensagemEnvio, MENSAGEM_PADRAO } from "@/lib/orcamento";
 import { EnviarLogo } from "./EnviarLogo";
 import { Formulario } from "./Formulario";
 import { Icone } from "./Icone";
+import { SeletorCor } from "./SeletorCor";
 
 type Chave = "full_name" | "name" | "phone" | "whatsapp" | "address" | "email" | "brand_color" | "budget_prefix" | "share_message" | "default_notes";
 type Pergunta = { chave: Chave | "logo" | "equipe"; titulo: string; ajuda: string; exemplo?: string; tipo?: string; longo?: number; obrigatoria?: boolean; max?: number; auto?: string };
@@ -23,7 +24,6 @@ const PERGUNTAS: Pergunta[] = [
   { chave: "default_notes", titulo: "Alguma observação em todo orçamento?", ajuda: "Opcional. Por exemplo: prazo, forma de pagamento ou regra da oficina.", exemplo: "Ex.: Prazo contado a partir da aprovação.", longo: 4, max: 1000 },
   { chave: "equipe", titulo: "Convide sua equipe", ajuda: "Gere um link e mande para cada pessoa. Você pode fazer isso depois, em Equipe." },
 ];
-const CORES = ["#D90A12", "#1D4ED8", "#0F766E", "#15803D", "#C2410C", "#7E22CE", "#111827"];
 
 export function CadastroGuiado({ inicial, logo, oficinaId }: { inicial: Record<Chave, string>; logo: string | null; oficinaId: string }) {
   const router = useRouter(), [i, setI] = useState(0), [r, setR] = useState(inicial), [salvo, setSalvo] = useState(inicial), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(""), [fim, setFim] = useState(false);
@@ -51,7 +51,7 @@ export function CadastroGuiado({ inicial, logo, oficinaId }: { inicial: Record<C
   const sair = () => { router.push("/"); router.refresh(); };
   const exemplo = mensagemEnvio(r.share_message || null, { cliente: "Carlos", numero: `${r.budget_prefix || "ORC"}-0001`, oficina: r.name || "sua oficina", link: "autoorcamentos.vercel.app/orcamento/0001-k7m2xq9p" });
   const previa = p.chave === "share_message" ? (
-    <div className="rounded-3xl bg-[#e9e2d8] p-4"><p className="ml-auto w-[92%] whitespace-pre-line break-words rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-3 text-[15px]">{exemplo}</p></div>
+    <div className="rounded-3xl bg-[#e9e2d8] p-4"><p className="ml-auto w-[92%] whitespace-pre-line wrap-anywhere rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-3 text-[15px]">{exemplo}</p></div>
   ) : (
     <div className="overflow-hidden rounded-2xl border border-linha bg-white shadow-lg">
       <div className="h-2" style={{ background: r.brand_color }} />
@@ -87,8 +87,7 @@ export function CadastroGuiado({ inicial, logo, oficinaId }: { inicial: Record<C
           <h1 ref={titulo} tabIndex={-1} id="pergunta" className="font-titulo text-3xl font-bold leading-tight outline-none md:text-4xl">{p.titulo}</h1><p className="mt-2 text-lg text-apoio">{p.ajuda}</p>
           <form className="mt-6" onSubmit={continuar} noValidate>
             {p.chave === "logo" ? <EnviarLogo oficinaId={oficinaId} atual={logo} /> : p.chave === "equipe" ? null : chave === "brand_color" ? (
-              <div className="flex flex-wrap items-center gap-3" role="group" aria-labelledby="pergunta">{CORES.map((c) => <button key={c} type="button" aria-label={`Cor ${c}`} aria-pressed={r.brand_color.toUpperCase() === c.toUpperCase()} onClick={() => mudar(c)} className={`size-13 rounded-full border-4 border-white ${r.brand_color.toUpperCase() === c.toUpperCase() ? "ring-3 ring-tinta" : "ring-1 ring-linha"}`} style={{ background: c }} />)}
-                <label className="flex min-h-13 items-center gap-2 text-sm font-semibold"><input type="color" value={r.brand_color} onChange={(e) => mudar(e.target.value)} className="size-13 rounded-xl" />Outra cor</label></div>
+              <SeletorCor rotulo="Cor da oficina" valor={r.brand_color} mudar={mudar} />
             ) : p.longo ? <textarea ref={campo} aria-labelledby="pergunta" className="campo py-3 text-lg" rows={p.longo} maxLength={p.max} placeholder={p.exemplo} value={valor} onChange={(e) => mudar(e.target.value)} />
               : <input ref={campo} aria-labelledby="pergunta" className={`campo min-h-14 text-xl ${chave === "budget_prefix" ? "uppercase" : ""}`} type={p.tipo ?? "text"} autoComplete={p.auto ?? "off"} maxLength={p.max} placeholder={p.exemplo} value={valor} onChange={(e) => mudar(e.target.value)} />}
             {chave === "whatsapp" && r.phone && r.whatsapp !== r.phone && <button type="button" className="botao-claro mt-3" onClick={() => mudar(r.phone)}>É o mesmo do telefone</button>}

@@ -3,6 +3,7 @@ import { salvarOficina } from "@/app/acoes";
 import { salvarTextos } from "@/app/acoes-orcamento";
 import { EnviarLogo } from "@/components/EnviarLogo";
 import { Campo, Formulario } from "@/components/Formulario";
+import { SeletorCor } from "@/components/SeletorCor";
 import { contexto, urlLogo } from "@/lib/contexto";
 
 export const metadata = { title: "Oficina" };
@@ -28,9 +29,9 @@ export default async function Configuracoes() {
             <textarea name="extra_info" className="campo py-3" rows={3} maxLength={600} defaultValue={o.extra_info ?? ""} /></label>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo="Prefixo dos orçamentos" name="budget_prefix" defaultValue={o.budget_prefix} required maxLength={6} pattern="[A-Za-z0-9]{1,6}" dica={`Exemplo: ${o.budget_prefix}-0001`} />
-            <label className="block"><span className="rotulo">Cor dos documentos</span>
-              <input type="color" name="brand_color" defaultValue={o.brand_color} className="campo p-1.5" /></label>
+            
           </div>
+          <div><span className="rotulo">Cor dos documentos</span><SeletorCor rotulo="Cor dos documentos" name="brand_color" inicial={o.brand_color} /></div>
         </Formulario>
       </section>
       <section className="cartao"><h2 className="titulo mb-4">Textos dos orçamentos</h2>

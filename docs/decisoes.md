@@ -23,11 +23,15 @@
 - As fotos ficam em pasta privada; o cliente as recebe pela função `foto-publica`.
 
 ## Desenhos
-- `src/lib/veiculos/geometria.ts` gera as 5 vistas 2D e o 3D de 8 tipos. Para um modelo específico, basta criar novos parâmetros.
+- `src/lib/veiculos/geometria.ts` gera as 5 vistas 2D e o 3D de 26 estilos. São desenhos próprios, sem copiar marcas; `desenhoDoModelo` liga cada modelo ao mais parecido. Para um modelo específico, basta criar novos parâmetros.
 - PDF e imagem usam o mesmo layout (`src/lib/documento.ts`).
 
 ## Publicação
 - A Vercel não está ligada ao GitHub: cada publicação busca um commit do repositório público. Se ele virar privado, é preciso trocar esse método.
+
+## Primeiro acesso
+- `/bem-vindo` aparece para toda pessoa nova (`profiles.onboarded_at`). O gerente segue para `/cadastro-guiado`, que salva cada resposta na hora.
+- Bancos externos de desenhos com peças separadas são pagos por veículo; por isso não há importação.
 
 ## Pendências
 - Serviço de e-mail para recuperar senha e confirmar contas.

@@ -17,6 +17,14 @@
   html { background: var(--color-carvao); }
   body { @apply min-h-dvh bg-fundo text-tinta font-sans antialiased; }
   button { cursor: pointer; }
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  /* Colunas e blocos nunca ficam mais largos que a tela */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid > *, .flex > * { min-width: 0; }
+  p, h1, h2, h3, dd, li, span, strong { overflow-wrap: break-word; }
+  .overflow-x-auto { scrollbar-width: none; }
+  .overflow-x-auto::-webkit-scrollbar { display: none; }
+  img, svg, canvas { max-width: 100%; }
   :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 }
 
@@ -26,6 +34,9 @@
   .campo { @apply w-full min-h-12 rounded-xl border border-[#8b909b] bg-white px-3.5 text-base text-tinta; }
   .botao { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-marca px-5 text-base font-semibold text-white hover:bg-marca-escura disabled:opacity-60; }
   .botao-claro { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-[#8b909b] bg-white px-4 text-sm font-semibold text-tinta hover:bg-fundo disabled:opacity-60; }
+  .trilha-cor { @apply h-7 w-full cursor-pointer appearance-none rounded-full border border-black/10; }
+  .trilha-cor::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; border-radius: 999px; background: var(--cor); border: 4px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 2px 6px rgb(0 0 0 / .3); }
+  .trilha-cor::-moz-range-thumb { width: 26px; height: 26px; border-radius: 999px; background: var(--cor); border: 4px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 2px 6px rgb(0 0 0 / .3); }
   .titulo { @apply font-titulo text-2xl font-bold; }
 }
 

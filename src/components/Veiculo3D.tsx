@@ -15,7 +15,7 @@ type Props = { categoria: Categoria; cores: Cores; aoTocar?: (chave: string) => 
 /** Material cuja cor pode ser única ou em faixas diagonais nítidas, como no desenho 2D. */
 function material(base: string, op: THREE.MeshPhysicalMaterialParameters): [THREE.MeshPhysicalMaterial, Tinta] {
   const tinta: Tinta = { quantas: { value: 1 }, tons: { value: Array.from({ length: 6 }, () => new THREE.Color(base)) } };
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, ...op });
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2, ...op });
   m.onBeforeCompile = (s) => {
     s.uniforms.quantas = tinta.quantas; s.uniforms.tons = tinta.tons;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLocal;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position;");
