@@ -7,6 +7,7 @@ export type Papel = "manager" | "employee";
 export type Oficina = {
   id: string; name: string; logo_path: string | null; phone: string | null; whatsapp: string | null;
   address: string | null; email: string | null; extra_info: string | null; brand_color: string; budget_prefix: string;
+  modules: string[]; default_notes: string | null; share_message: string | null;
 };
 export const NOME_PAPEL: Record<Papel, string> = { manager: "Gerente", employee: "Funcionário" };
 export const COOKIE_OFICINA = "oficina";

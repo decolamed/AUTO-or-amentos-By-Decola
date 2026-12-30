@@ -28,3 +28,13 @@
   .botao-claro { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-[#8b909b] bg-white px-4 text-sm font-semibold text-tinta hover:bg-fundo disabled:opacity-60; }
   .titulo { @apply font-titulo text-2xl font-bold; }
 }
+
+@layer components {
+  .aba { @apply inline-flex min-h-11 shrink-0 items-center rounded-full border border-linha bg-white px-4 text-sm font-semibold; }
+  .aba-ativa { @apply border-marca bg-marca text-white; }
+  .aviso { @apply rounded-xl bg-amber-50 p-4 text-sm text-amber-950 border border-amber-300; }
+}
+dialog { max-height: 100dvh; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+@media (prefers-reduced-motion: no-preference) { .girando { animation: girar 1s linear infinite; } }
+@keyframes girar { to { transform: rotate(360deg); } }

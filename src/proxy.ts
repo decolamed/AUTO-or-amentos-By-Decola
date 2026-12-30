@@ -2,7 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 type Cookie = { name: string; value: string; options: CookieOptions };
-const PUBLICAS = ["/entrar", "/cadastro", "/convite"];
+const PUBLICAS = ["/entrar", "/cadastro", "/convite", "/o"];
 
 // Renova a sessão e manda para o login quem não entrou. A proteção real dos dados fica no banco (RLS).
 export async function proxy(request: NextRequest) {
@@ -28,5 +28,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|oficinas/|icones/|manifest.webmanifest|.*\\.(?:png|svg|ico)$).*)"],
+  matcher: ["/((?!_next/|oficinas/|icones/|manifest.webmanifest|sw\\.js|.*\\.(?:png|svg|ico)$).*)"],
 };

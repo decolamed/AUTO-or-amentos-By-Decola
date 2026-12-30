@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { salvarOficina } from "@/app/acoes";
+import { salvarTextos } from "@/app/acoes-orcamento";
 import { EnviarLogo } from "@/components/EnviarLogo";
 import { Campo, Formulario } from "@/components/Formulario";
 import { contexto, urlLogo } from "@/lib/contexto";
@@ -30,6 +31,12 @@ export default async function Configuracoes() {
             <label className="block"><span className="rotulo">Cor dos documentos</span>
               <input type="color" name="brand_color" defaultValue={o.brand_color} className="campo p-1.5" /></label>
           </div>
+        </Formulario>
+      </section>
+      <section className="cartao"><h2 className="titulo mb-4">Textos dos orçamentos</h2>
+        <Formulario acao={salvarTextos} botao="Salvar textos">
+          <label className="block"><span className="rotulo">Observação padrão</span><textarea name="notas" className="campo py-3" rows={3} maxLength={1000} defaultValue={o.default_notes ?? ""} /><span className="mt-1 block text-sm text-apoio">Já vem preenchida em cada novo orçamento.</span></label>
+          <label className="block"><span className="rotulo">Mensagem do WhatsApp</span><textarea name="mensagem" className="campo py-3" rows={4} maxLength={500} defaultValue={o.share_message ?? ""} placeholder="Olá, {cliente}! Segue o orçamento {numero} da {oficina}: {link}" /><span className="mt-1 block text-sm text-apoio">Use {"{cliente}"}, {"{numero}"}, {"{oficina}"} e {"{link}"}. Em branco, usamos a mensagem padrão.</span></label>
         </Formulario>
       </section>
     </>
