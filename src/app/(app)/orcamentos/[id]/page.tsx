@@ -28,7 +28,7 @@ export default async function Detalhe({ params }: { params: Promise<{ id: string
     supabase.from("execution_updates").select("id, status, note, created_at, profiles(full_name)").eq("budget_id", id).order("created_at", { ascending: false }).limit(100),
   ]);
   if (cats.error || link.error || eventos.error || andamento.error) throw new Error("Não foi possível carregar o orçamento.");
-  const { b } = a, doc = paraDocumento(a, oficina, cats.data), nome = (p: unknown) => (p as { full_name: string } | null)?.full_name || "Alguém";
+  const { b } = a, doc = paraDocumento(a, oficina, cats.data), nome = (p: unknown) => (p as { full_name: string } | null)?.full_name || "Pessoa que saiu da equipe";
   const detalhe = (e: { kind: string; detail: string }) => (e.kind === "status" ? STATUS[e.detail as Status]?.nome : e.kind === "execution" ? EXECUCAO[e.detail as Execucao] : e.detail);
   if (b.deleted_at) return <div className="cartao space-y-3"><h1 className="titulo">{b.code} foi excluído</h1><p>Você pode recuperar este orçamento quando quiser.</p><Formulario acao={recuperarOrcamento} botao="Recuperar"><input type="hidden" name="id" value={id} /></Formulario></div>;
   return (

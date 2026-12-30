@@ -8,7 +8,7 @@ export default async function Mais() {
   const itens: [string, string, string, boolean?][] = [
     ["/equipe", "Equipe", "Pessoas e convites"], ["/biblioteca", "Veículos e peças", "Biblioteca da oficina"], ["/servicos", "Serviços", "Lista usada nos orçamentos"],
     ["/configuracoes", "Dados da oficina", "Logo, contatos e documentos", true], ["/configuracoes/cores", "Cores dos serviços", "Categorias do mapa do veículo", true], ["/configuracoes/modulos", "Módulos adicionais", "Mecânica, elétrica, polimento e outros", true],
-    ["/conta", "Sua conta", "Nome, senha e oficinas"],
+    ["/conta", "Sua conta", "Nome, senha, sair da oficina e apagar conta"],
   ];
   return (
     <>

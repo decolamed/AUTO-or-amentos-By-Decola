@@ -185,3 +185,34 @@ export async function mudarSenha(_: Estado, f: FormData): Promise<Estado> {
   if (error) return { erro: error.code === "same_password" ? "Escolha uma senha diferente da atual." : error.code === "weak_password" ? "Escolha uma senha mais forte." : GENERICO };
   return { ok: "Senha alterada." };
 }
+
+export async function sairDaOficina(_: Estado, f: FormData): Promise<Estado> {
+  const { supabase, usuario } = await contexto();
+  const { data, error } = await supabase.from("organization_members").delete()
+    .eq("user_id", usuario.id).eq("organization_id", texto(f, "id")).select("user_id");
+  if (error) return { erro: error.code === "P0001" ? "Você é o único gerente. Coloque outra pessoa como gerente, em Equipe, antes de sair." : mensagem(error) };
+  if (!data.length) return { erro: GENERICO };
+  (await cookies()).delete(COOKIE_OFICINA);
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export async function apagarConta(_: Estado, f: FormData): Promise<Estado> {
+  const supabase = await supabaseServidor();
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return { erro: "Entre na sua conta de novo." };
+  let r: { ok?: boolean; erro?: string };
+  try {
+    const resposta = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/apagar-conta`, {
+      method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ senha: String(f.get("senha_apagar") ?? "") }),
+    });
+    r = await resposta.json();
+  } catch {
+    return { erro: GENERICO };
+  }
+  if (!r.ok) return { erro: r.erro ?? GENERICO };
+  await supabase.auth.signOut({ scope: "local" });
+  (await cookies()).delete(COOKIE_OFICINA);
+  redirect("/entrar");
+}
