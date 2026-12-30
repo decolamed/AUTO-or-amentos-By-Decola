@@ -78,7 +78,7 @@ function TelaInicial() {
         <div className="mx-auto mb-5 h-1.5 w-14 rounded-full bg-white/30" />
         <div className="grid grid-cols-3 gap-3.5">{Array.from({ length: 9 }, (_, n) => n === 4
           // eslint-disable-next-line @next/next/no-img-element
-          ? <span key={n} className="surgir text-center" style={{ animationDelay: "350ms" }}><img src="/icones/icone-192.png" alt="" className="aspect-square w-full rounded-2xl ring-2 ring-white" /><span className="mt-1 block text-[10px] font-semibold">Orçamentos</span></span>
+          ? <span key={n} className="surgir text-center" style={{ animationDelay: "350ms" }}><img src="/icones/icone-192.png" alt="" className="aspect-square w-full rounded-2xl ring-2 ring-white" /><span className="-mx-3 mt-1 block text-[10px] font-semibold whitespace-nowrap">Orçamentos</span></span>
           : <span key={n} className="block aspect-square rounded-2xl bg-white/14" />)}</div>
       </div>
       <div className="mt-5"><BotaoInstalar className="botao w-full min-h-13 !bg-white !text-tinta" /></div>

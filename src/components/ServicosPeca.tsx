@@ -43,9 +43,9 @@ export function ServicosPeca({ peca, catalogo, categorias, mudar, remover, aoFec
               <div className="flex items-center gap-3">
                 <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3">
                   <input type="checkbox" className="size-5 shrink-0 accent-marca" checked={!!s} onChange={(e) => mudar({ ...peca, services: e.target.checked ? [...peca.services, { ...l, amount: 0 }] : peca.services.filter((x) => !igual(x.name, l.name)) })} />
-                  <span><span className={s ? "font-semibold" : ""}>{l.name}</span><span className="flex items-center gap-1.5 text-xs text-apoio"><Cor cor={c.color} />{c.name}</span></span>
+                  <span><span className={s ? "font-semibold" : ""}>{l.name}</span><span className="flex items-center gap-1.5 text-xs text-apoio"><Cor cor={c.color} /><span className="wrap-anywhere">{c.name}</span></span></span>
                 </label>
-                {s && <CampoValor className="w-36" rotulo={`Valor de ${l.name}`} valor={s.amount} mudar={(v) => trocar(l.name, { amount: v })} />}
+                {s && <CampoValor className="w-32 shrink-0 sm:w-36" rotulo={`Valor de ${l.name}`} valor={s.amount} mudar={(v) => trocar(l.name, { amount: v })} />}
               </div>
               {s && <input className="campo mt-1 text-sm" maxLength={300} placeholder="Descrição (opcional)" aria-label={`Descrição de ${l.name}`} value={s.description} onChange={(e) => trocar(l.name, { description: e.target.value })} />}
             </li>
