@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Catalogo } from "@/lib/dados";
 import { confirmar } from "./Confirmacao";
-import { coresDasPecas, legenda, reais, subtotalPeca, totais, type Dados, type Peca } from "@/lib/orcamento";
+import { coresDasPecas, daquiA, DIAS_VALIDADE, legenda, reais, subtotalPeca, totais, type Dados, type Peca } from "@/lib/orcamento";
 import { descartar, emEdicao, enviar, guardar, ler, type Rascunho } from "@/lib/rascunhos";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { pecasDaCategoria } from "@/lib/veiculos/geometria";
@@ -181,7 +181,8 @@ export function Editor({ id, org, inicial, version, code, fotos: fotosIniciais, 
             <dl className="space-y-2 border-t border-linha pt-4 tabular-nums"><div className="flex justify-between"><dt>Total dos serviços</dt><dd>{reais(t.subtotal)}</dd></div>{t.desconto > 0 && <div className="flex justify-between"><dt>Desconto</dt><dd>- {reais(t.desconto)}</dd></div>}<div className="flex items-baseline justify-between font-bold"><dt className="text-lg">Valor total</dt><dd className="text-2xl text-marca">{reais(t.total)}</dd></div></dl></section>
           <section className="cartao space-y-4"><h2 className="titulo">Informações opcionais</h2>
             <div><label className="block"><span className="rotulo">Válido até</span><input type="date" className="campo" value={dados.valid_until} onChange={(e) => mudar({ valid_until: e.target.value })} /></label>
-              <div className="mt-2 flex flex-wrap gap-2">{[10, 15, 30].map((n) => <button key={n} type="button" className="botao-claro" onClick={() => { const d = new Date(); d.setDate(d.getDate() + n); mudar({ valid_until: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); }}>{n} dias</button>)}</div></div>
+              <div className="mt-2 flex flex-wrap gap-2">{[10, 15, 30].map((n) => <button key={n} type="button" className="botao-claro" onClick={() => { mudar({ valid_until: daquiA(n) }); }}>{n} dias</button>)}</div>
+              {!dados.valid_until && <p className="mt-2 text-sm text-apoio">Sem data escolhida, vale por {DIAS_VALIDADE} dias a partir do envio.</p>}</div>
             <label className="block"><span className="rotulo">Garantia</span><input className="campo" maxLength={500} value={dados.warranty} onChange={(e) => mudar({ warranty: e.target.value })} /></label>
             <label className="block"><span className="rotulo">Observações</span><textarea className="campo py-3" rows={4} maxLength={3000} value={dados.notes} onChange={(e) => mudar({ notes: e.target.value })} /></label></section>
           <section className="cartao"><h2 className="titulo mb-3">Fotos gerais do veículo</h2>{fotosDe(null)}</section>

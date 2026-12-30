@@ -26,6 +26,8 @@
 - `src/lib/veiculos/geometria.ts` gera as 5 vistas 2D e o 3D de 26 estilos. São desenhos próprios, sem copiar marcas; `desenhoDoModelo` liga cada modelo ao mais parecido. Para um modelo específico, basta criar novos parâmetros.
 - PDF e imagem usam o mesmo layout (`src/lib/documento.ts`).
 
+- Sem data de validade escolhida, o orçamento vale 10 dias. A data automática é contada de novo no envio; a escolhida pela pessoa nunca muda.
+
 ## Publicação
 - A Vercel não está ligada ao GitHub: cada publicação busca um commit do repositório público. Se ele virar privado, é preciso trocar esse método.
 

@@ -98,3 +98,12 @@ export function mensagemEnvio(modelo: string | null, v: { cliente: string; numer
     .replaceAll("{cliente}", v.cliente.split(" ")[0]).replaceAll("{numero}", v.numero).replaceAll("{oficina}", v.oficina);
   return m.includes("{link}") ? m.replaceAll("{link}", v.link) : `${m}\n${v.link}`;
 }
+
+/** Validade quando ninguém escolhe a data. A regra fica no banco (0010_validade_padrao.sql). */
+export const DIAS_VALIDADE = 10;
+/** Data de hoje mais `n` dias, no formato do campo de data. */
+export function daquiA(n: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
