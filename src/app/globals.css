@@ -15,7 +15,7 @@
 
 @layer base {
   html { background: var(--color-carvao); }
-  body { @apply bg-fundo text-tinta font-sans antialiased; }
+  body { @apply min-h-dvh bg-fundo text-tinta font-sans antialiased; }
   button { cursor: pointer; }
   :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 }

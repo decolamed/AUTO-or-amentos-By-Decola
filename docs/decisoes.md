@@ -14,5 +14,21 @@
 - As funções `SECURITY DEFINER` públicas são intencionais: conferem o usuário ou o token antes de agir.
 - Uma pessoa pode participar de mais de uma oficina; a ativa fica em um cookie e é sempre validada.
 
-## Fases
-1. Fundação. 2. Orçamentos. 3. Mapa do veículo. 4. Fotos e documentos. 5. Complementos e 3D.
+## Orçamentos
+- `save_budget` grava o orçamento inteiro em uma transação, recalcula os totais e devolve conflito se outra pessoa salvou antes.
+- Todo valor na tela é inteiro em centavos. O banco é quem decide o total final.
+- Cada alteração vai primeiro para o aparelho (`src/lib/rascunhos.ts`) e depois para o banco. Fotos precisam de internet.
+- "Expirado" é calculado pela validade na view `budgets_view`.
+- O link do cliente aceita resposta só para a versão que ele está vendo.
+- As fotos ficam em pasta privada; o cliente as recebe pela função `foto-publica`.
+
+## Desenhos
+- `src/lib/veiculos/geometria.ts` gera as 5 vistas 2D e o 3D de 8 tipos. Para um modelo específico, basta criar novos parâmetros.
+- PDF e imagem usam o mesmo layout (`src/lib/documento.ts`).
+
+## Publicação
+- A Vercel não está ligada ao GitHub: cada publicação busca um commit do repositório público. Se ele virar privado, é preciso trocar esse método.
+
+## Pendências
+- Serviço de e-mail para recuperar senha e confirmar contas.
+- Assinaturas e pagamentos (fora da primeira versão).
