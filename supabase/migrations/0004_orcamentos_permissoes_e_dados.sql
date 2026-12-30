@@ -60,9 +60,9 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 create policy "equipe envia fotos" on storage.objects for insert to authenticated with check (bucket_id = 'fotos' and exists (
   select 1 from public.budgets b where b.organization_id::text = (storage.foldername(name))[1] and b.id::text = (storage.foldername(name))[2]));
 create policy "equipe vê fotos" on storage.objects for select to authenticated using (bucket_id = 'fotos' and exists (
-  select 1 from public.organizations o where o.id::text = (storage.foldername(name))[1]));
+  select 1 from public.organizations o where o.id::text = (storage.foldername(objects.name))[1]));
 create policy "equipe exclui fotos" on storage.objects for delete to authenticated using (bucket_id = 'fotos' and exists (
-  select 1 from public.organizations o where o.id::text = (storage.foldername(name))[1]));
+  select 1 from public.organizations o where o.id::text = (storage.foldername(objects.name))[1]));
 
 alter publication supabase_realtime add table public.budgets;
 
