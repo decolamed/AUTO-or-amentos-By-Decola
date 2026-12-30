@@ -57,7 +57,7 @@ export function VisaoOrcamento({ doc, semFotos }: { doc: Documento; semFotos?: b
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{doc.fotos.map((f) => {
             const nome = nomeDaPeca(f.part_key, doc.pecas) + (f.caption ? `: ${f.caption}` : "");
             // eslint-disable-next-line @next/next/no-img-element
-            return <li key={f.id}><a href={f.url} target="_blank" rel="noopener noreferrer"><img src={f.url} alt={nome} loading="lazy" className="aspect-4/3 w-full rounded-xl bg-fundo object-cover" /></a><p className="mt-1 text-sm">{nome}</p></li>;
+            return <li key={f.id}><a href={f.url} target="_blank" rel="noopener noreferrer"><img src={f.url} alt={nome} loading="lazy" className="aspect-4/3 w-full rounded-xl bg-zinc-200 object-contain" /></a><p className="mt-1 text-sm">{nome}</p></li>;
           })}</ul></section>
       )}
     </>

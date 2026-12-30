@@ -53,8 +53,18 @@ export function montar(doc: Documento, imagens: Map<string, { width: number; hei
   texto(LARG - M, y + 44, `Data: ${dataBR(o.created_at)}`, 10, { al: "d" });
   if (o.valid_until) texto(LARG - M, y + 58, `Válido até ${dataBR(o.valid_until)}`, 10, { al: "d" });
   y += 90;
-  if (temLogo) { texto(M, y, of.name, 11, { n: true }); y += 18; }
-  y += 6;
+  y += 4;
+
+  // Oficina: bloco próprio, com letra grande, para ninguém confundir com os dados do cliente
+  const contatos = [of.phone && `Telefone: ${of.phone}`, of.whatsapp && `WhatsApp: ${of.whatsapp}`].filter(Boolean).join("   |   ");
+  const linhasOficina = [contatos, of.address && `Endereço: ${of.address}`, of.email && `E-mail: ${of.email}`, of.extra_info?.trim()]
+    .filter((l): l is string => !!l).flatMap((l) => quebrar(l, 11, UTIL - 32));
+  const nomeOficina = quebrar(of.name, 14, UTIL - 32, true), ho = 30 + nomeOficina.length * 18 + linhasOficina.length * 16;
+  p.push({ t: "caixa", x: M, y, w: UTIL, h: ho, fundo: "#f3f4f6" }, { t: "caixa", x: M, y, w: 5, h: ho, fundo: cor });
+  texto(M + 18, y + 9, "OFICINA RESPONSÁVEL", 9, { cor: APOIO, n: true });
+  nomeOficina.forEach((l, i) => texto(M + 18, y + 22 + i * 18, l, 14, { n: true }));
+  linhasOficina.forEach((l, i) => texto(M + 18, y + 24 + nomeOficina.length * 18 + i * 16, l, 11));
+  y += ho + 12;
 
   // Cliente e veículo
   const meio = (UTIL - 12) / 2;
@@ -142,15 +152,13 @@ export function montar(doc: Documento, imagens: Map<string, { width: number; hei
       y += h + 30;
     }
   }
-  bloco("Informações da oficina", of.extra_info ?? "");
 
-  const contato = [of.phone && `Tel.: ${of.phone}`, of.whatsapp && `WhatsApp: ${of.whatsapp}`, of.email].filter(Boolean).join(" | ");
+  const rodape = [of.name, of.phone, of.whatsapp && `WhatsApp ${of.whatsapp}`].filter(Boolean).join(" | ");
   paginas.forEach((pg, i) => {
     p = pg;
-    pg.push({ t: "caixa", x: M, y: ALT - 48, w: UTIL, h: 0.8, fundo: LINHA });
-    texto(M, ALT - 40, quebrar(contato, 9, UTIL - 60)[0] ?? "", 9, { cor: APOIO });
-    if (of.address) texto(M, ALT - 27, quebrar(of.address, 9, UTIL - 60)[0], 9, { cor: APOIO });
-    texto(LARG - M, ALT - 40, `${i + 1} de ${paginas.length}`, 9, { cor: APOIO, al: "d" });
+    pg.push({ t: "caixa", x: M, y: ALT - 46, w: UTIL, h: 0.8, fundo: LINHA });
+    texto(M, ALT - 37, quebrar(rodape, 10.5, UTIL - 50, true)[0], 10.5, { n: true });
+    texto(LARG - M, ALT - 37, `${i + 1} de ${paginas.length}`, 10, { cor: APOIO, al: "d" });
   });
   return paginas;
 }
