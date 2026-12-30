@@ -14,16 +14,16 @@ export function MenuLateral({ gerente, oficina, nome, papel }: { gerente: boolea
       <div><p className="mb-1 hidden px-3 text-xs font-medium text-zinc-400 lg:block">{titulo}</p>
         <ul className="space-y-0.5">{l.map((i) => {
           const a = ativo(c, i.href);
-          return <li key={i.href}><Link href={i.href} title={i.nome} aria-label={i.nome} aria-current={a ? "page" : undefined} className={`flex min-h-11 items-center justify-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors lg:justify-start ${a ? "bg-white/12 text-white" : "text-zinc-300 hover:bg-white/6 hover:text-white"}`}>
+          return <li key={i.href}><Link href={i.href} title={i.nome} aria-label={i.nome} aria-current={a ? "page" : undefined} className={`flex min-h-11 items-center justify-center gap-3 rounded-xl px-3 text-[15px] lg:min-h-9 font-medium transition-colors lg:justify-start ${a ? "bg-white/12 text-white" : "text-zinc-300 hover:bg-white/6 hover:text-white"}`}>
             <Icone nome={i.icone} className={`size-5.5 ${a ? "text-[#ff4a51]" : ""}`} /><span className="hidden lg:inline">{i.nome}</span></Link></li>;
         })}</ul></div>
     );
   };
   return (
-    <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col gap-5 overflow-y-auto bg-carvao px-3 py-5 text-white md:flex lg:w-64">
+    <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col gap-4 overflow-y-auto bg-carvao px-3 py-4 [scrollbar-width:none] text-white md:flex lg:w-64">
       <div className="flex justify-center lg:justify-start lg:px-2"><Marca compacta /></div>
       <Link href="/orcamentos/novo" title="Novo orçamento" aria-label="Novo orçamento" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca font-semibold hover:bg-marca-escura"><Icone nome="novo" grosso className="size-5" /><span className="hidden lg:inline">Novo orçamento</span></Link>
-      <nav aria-label="Principal" className="flex-1 space-y-5">{grupo("Trabalho", PRINCIPAIS)}{grupo("Cadastros", CADASTROS)}{grupo("Oficina", DA_OFICINA)}{grupo("Você", PESSOAIS)}</nav>
+      <nav aria-label="Principal" className="flex-1 space-y-4 lg:space-y-3">{grupo("Trabalho", PRINCIPAIS)}{grupo("Cadastros", CADASTROS)}{grupo("Oficina", DA_OFICINA)}{grupo("Você", PESSOAIS)}</nav>
       <div className="hidden rounded-xl bg-white/6 p-3 lg:block"><p className="truncate font-semibold">{nome}</p><p className="truncate text-sm text-zinc-300">{papel}, {oficina}</p></div>
     </aside>
   );
