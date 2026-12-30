@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 const id = "11111111-1111-4111-8111-111111111111";
 // [endereço, cliques em sequência]
 const R: [string, string[]][] = [["/", []], ["/orcamentos", []], [`/orcamentos/${id}`, ["Fotos (0)", "Andamento", "Histórico", "Resumo", "Compartilhar"]], [`/orcamentos/${id}/editar`, ["2Peças e serviços", "Porta dianteira esquerda", "+ Adicionar outro serviço", "Fechar", "3Revisão"]], ["/orcamentos/novo", ["Selecionar veículo", "Não está na lista"]],
-  ["/acompanhamento", []], ["/mais", []], ["/equipe", []], ["/servicos", ["Novo serviço"]], ["/biblioteca", ["Novo veículo", "Desenhos", "Peças da oficina"]], ["/configuracoes", ["Criar minha cor"]], ["/configuracoes/cores", ["Nova cor", "Criar minha cor"]], ["/configuracoes/modulos", []], ["/conta", ["Apagar minha conta"]],
-  ["/bem-vindo?rever=1", Array(6).fill("Próximo")], ["/cadastro-guiado", ["Continuar", "Continuar", "Continuar", "Continuar", "Continuar", "Pular", "Pular", "Criar minha cor", "Continuar", "Continuar", "Continuar", "Pular", "Concluir"]], ["/entrar", []], ["/cadastro", []], ["/convite/x", []], ["/nova-oficina", []]];
+  ["/acompanhamento", []], ["/mais", ["Instalar no computador"]], ["/equipe", []], ["/servicos", ["Novo serviço"]], ["/biblioteca", ["Novo veículo", "Desenhos", "Peças da oficina"]], ["/configuracoes", ["Criar minha cor"]], ["/configuracoes/cores", ["Nova cor", "Criar minha cor"]], ["/configuracoes/modulos", []], ["/conta", ["Apagar minha conta"]],
+  ["/bem-vindo?rever=1", [...Array(7).fill("Próximo"), "Instalar no computador"]], ["/cadastro-guiado", ["Continuar", "Continuar", "Continuar", "Continuar", "Continuar", "Pular", "Pular", "Criar minha cor", "Continuar", "Continuar", "Continuar", "Pular", "Concluir"]], ["/entrar", []], ["/cadastro", []], ["/convite/x", []], ["/nova-oficina", []]];
 const espera = (n: number) => new Promise((r) => setTimeout(r, n));
 export default function Teste() {
   const [log, setLog] = useState<string[]>([]), [w, setW] = useState(360), [src, setSrc] = useState(""), [fim, setFim] = useState(false);
