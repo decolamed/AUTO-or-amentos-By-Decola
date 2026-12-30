@@ -21,6 +21,7 @@
   /* Colunas e blocos nunca ficam mais largos que a tela */
   .grid { grid-template-columns: minmax(0, 1fr); }
   .grid > *, .flex > * { min-width: 0; }
+  .flex > .whitespace-nowrap { flex-shrink: 0; }
   p, h1, h2, h3, dd, li, span, strong { overflow-wrap: break-word; }
   .overflow-x-auto { scrollbar-width: none; }
   .overflow-x-auto::-webkit-scrollbar { display: none; }
