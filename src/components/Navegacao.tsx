@@ -1,30 +1,47 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ativo, CADASTROS, DA_OFICINA, PESSOAIS, PRINCIPAIS, type ItemMenu } from "@/lib/menu";
+import { Icone } from "./Icone";
+import { Marca } from "./Marca";
 
-const ITENS: [string, string, string][] = [
-  ["/", "Início", "M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"],
-  ["/orcamentos", "Orçamentos", "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"],
-  ["/orcamentos/novo", "Novo", "M12 5v14M5 12h14"],
-  ["/acompanhamento", "Serviços", "M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 19.500l1.500 1L8 18.500M11 6.500h9M11 13h9M11 19.500h9"],
-  ["/mais", "Mais", "M4 7h16M4 12h16M4 17h16"],
-];
-const DE_MAIS = ["/equipe", "/configuracoes", "/conta", "/biblioteca", "/servicos"];
-
-export function Navegacao() {
+/** Notebook: menu completo. Tablet: só ícones. */
+export function MenuLateral({ gerente, oficina, nome, papel }: { gerente: boolean; oficina: string; nome: string; papel: string }) {
   const c = usePathname();
-  const ativo = (h: string) => (h === "/" || h === "/orcamentos/novo" ? c === h : h === "/orcamentos" ? c.startsWith(h) && c !== "/orcamentos/novo" : h === "/mais" ? c === h || DE_MAIS.some((d) => c.startsWith(d)) : c.startsWith(h));
+  const grupo = (titulo: string, itens: ItemMenu[]) => {
+    const l = itens.filter((i) => gerente || !i.gerente);
+    return l.length > 0 && (
+      <div><p className="mb-1 hidden px-3 text-xs font-medium text-zinc-400 lg:block">{titulo}</p>
+        <ul className="space-y-0.5">{l.map((i) => {
+          const a = ativo(c, i.href);
+          return <li key={i.href}><Link href={i.href} title={i.nome} aria-label={i.nome} aria-current={a ? "page" : undefined} className={`flex min-h-11 items-center justify-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors lg:justify-start ${a ? "bg-white/12 text-white" : "text-zinc-300 hover:bg-white/6 hover:text-white"}`}>
+            <Icone nome={i.icone} className={`size-5.5 ${a ? "text-[#ff4a51]" : ""}`} /><span className="hidden lg:inline">{i.nome}</span></Link></li>;
+        })}</ul></div>
+    );
+  };
   return (
-    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 bg-carvao pb-[env(safe-area-inset-bottom)] text-zinc-300 md:static md:pb-0">
-      <ul className="mx-auto flex max-w-3xl">
-        {ITENS.map(([href, nome, d]) => {
-          const a = ativo(href), novo = href === "/orcamentos/novo";
-          return (
-            <li key={href} className="flex-1"><Link href={href} aria-current={a ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium md:min-h-12 md:flex-row md:gap-2 md:text-sm ${a || novo ? "text-white" : "hover:text-white"}`}>
-              <span className={novo ? "grid size-9 place-items-center rounded-full bg-marca" : ""}><svg viewBox="0 0 24 24" className="size-6" fill="none" stroke={a && !novo ? "#ff2a32" : "currentColor"} strokeWidth={novo ? 2.6 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg></span>
-              {nome}</Link></li>
-          );
-        })}
+    <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col gap-5 overflow-y-auto bg-carvao px-3 py-5 text-white md:flex lg:w-64">
+      <div className="flex justify-center lg:justify-start lg:px-2"><Marca compacta /></div>
+      <Link href="/orcamentos/novo" title="Novo orçamento" aria-label="Novo orçamento" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca font-semibold hover:bg-marca-escura"><Icone nome="novo" grosso className="size-5" /><span className="hidden lg:inline">Novo orçamento</span></Link>
+      <nav aria-label="Principal" className="flex-1 space-y-5">{grupo("Trabalho", PRINCIPAIS)}{grupo("Cadastros", CADASTROS)}{grupo("Oficina", DA_OFICINA)}{grupo("Você", PESSOAIS)}</nav>
+      <div className="hidden rounded-xl bg-white/6 p-3 lg:block"><p className="truncate font-semibold">{nome}</p><p className="truncate text-sm text-zinc-300">{papel}, {oficina}</p></div>
+    </aside>
+  );
+}
+
+/** Celular: barra inferior com o botão de novo orçamento em destaque. */
+export function BarraInferior() {
+  const c = usePathname(), emMais = [...CADASTROS, ...DA_OFICINA, ...PESSOAIS].some((i) => ativo(c, i.href)) || c === "/mais";
+  const item = (href: string, nome: string, icone: ItemMenu["icone"], a: boolean) => (
+    <li className="flex-1"><Link href={href} aria-current={a ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${a ? "text-white" : "text-zinc-400"}`}>
+      <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${a ? "bg-marca" : ""}`}><Icone nome={icone} className="size-5.5" /></span>{nome}</Link></li>
+  );
+  return (
+    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 rounded-t-3xl bg-carvao px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/.18)] md:hidden">
+      <ul className="flex items-end">
+        {item("/", "Início", "inicio", c === "/")}{item("/orcamentos", "Orçamentos", "orcamentos", ativo(c, "/orcamentos"))}
+        <li className="flex-1"><Link href="/orcamentos/novo" className="flex flex-col items-center gap-1 pb-2.5 text-[11px] font-semibold text-white"><span className="-mt-6 grid size-15 place-items-center rounded-full border-4 border-fundo bg-marca shadow-lg"><Icone nome="novo" grosso className="size-7" /></span>Novo</Link></li>
+        {item("/acompanhamento", "Andamento", "andamento", ativo(c, "/acompanhamento"))}{item("/mais", "Menu", "mais", emMais)}
       </ul>
     </nav>
   );

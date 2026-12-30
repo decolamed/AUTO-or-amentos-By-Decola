@@ -20,7 +20,7 @@ export default async function Acompanhamento() {
       {!lista.length && <p className="cartao">Quando um orçamento for aprovado, ele aparece aqui.</p>}
       {GRUPOS.map(([k, nome, proximo, botao]) => {
         const l = lista.filter((o) => o.execution === k).slice(0, k === "done" ? 20 : 200);
-        return l.length ? <section key={nome}><h2 className="titulo mb-3">{nome} ({l.length})</h2><ul className="space-y-3">{l.map((o) => <ItemOrcamento key={o.id} o={o}>{proximo && <Formulario className="mt-3" claro acao={atualizarExecucao} botao={botao}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={proximo} /></Formulario>}</ItemOrcamento>)}</ul></section> : null;
+        return l.length ? <section key={nome}><h2 className="titulo mb-3">{nome} ({l.length})</h2><ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{l.map((o) => <ItemOrcamento key={o.id} o={o}>{proximo && <Formulario className="mt-3" claro acao={atualizarExecucao} botao={botao}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={proximo} /></Formulario>}</ItemOrcamento>)}</ul></section> : null;
       })}
     </>
   );

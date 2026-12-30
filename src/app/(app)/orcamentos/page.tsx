@@ -26,11 +26,11 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
       <AoVivo org={oficina.id} />
       <h1 className="font-titulo text-3xl font-bold">Orçamentos</h1>
       <form className="flex gap-2">{s && <input type="hidden" name="s" value={s} />}<input type="search" name="q" defaultValue={q} className="campo" placeholder="Cliente, placa ou número" aria-label="Buscar orçamento" /><button className="botao-claro min-h-12">Buscar</button></form>
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0 lg:flex-wrap">
         {[["", "Todos"], ...Object.entries(STATUS).map(([k, v]) => [k, v.nome]), ["excluidos", "Excluídos"]].map(([k, n]) => <Link key={k} href={url({ s: k })} aria-current={s === k ? "true" : undefined} className={`aba ${s === k ? "aba-ativa" : ""}`}>{n}</Link>)}
       </div>
       <Pendentes org={oficina.id} />
-      {lista.length ? <ul className="space-y-3">{lista.map((o) => <ItemOrcamento key={o.id} o={o}>{o.deleted_at && <Formulario className="mt-3" claro acao={recuperarOrcamento} botao="Recuperar"><input type="hidden" name="id" value={o.id} /></Formulario>}</ItemOrcamento>)}</ul>
+      {lista.length ? <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{lista.map((o) => <ItemOrcamento key={o.id} o={o}>{o.deleted_at && <Formulario className="mt-3" claro acao={recuperarOrcamento} botao="Recuperar"><input type="hidden" name="id" value={o.id} /></Formulario>}</ItemOrcamento>)}</ul>
         : <div className="cartao space-y-3"><p>{q || s ? "Nenhum orçamento encontrado com esse filtro." : "Nenhum orçamento ainda."}</p>{!q && !s && <Link className="botao" href="/orcamentos/novo">Criar o primeiro</Link>}</div>}
       <div className="flex justify-between">{pagina > 1 ? <Link className="botao-claro" href={url({ p: String(pagina - 1) })}>Mais novos</Link> : <span />}{(count ?? 0) > pagina * POR_PAGINA && <Link className="botao-claro" href={url({ p: String(pagina + 1) })}>Mais antigos</Link>}</div>
     </>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { contexto } from "@/lib/contexto";
 import { mensagemErro } from "@/lib/erros";
-import { MODULOS } from "@/lib/orcamento";
+import { LINK_CLIENTE, MODULOS } from "@/lib/orcamento";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { ehCategoria } from "@/lib/veiculos/tipos";
 import type { Estado } from "./acoes";
@@ -32,10 +32,10 @@ export async function excluirOrcamento(_: Estado, f: FormData): Promise<Estado> 
 }
 
 export async function responderOrcamento(token: string, aprovar: boolean, versao: number): Promise<{ erro?: string }> {
-  if (!/^[0-9a-f]{64}$/.test(token) || typeof aprovar !== "boolean" || !Number.isInteger(versao)) return { erro: "Resposta inválida." };
+  if (!LINK_CLIENTE.test(token) || typeof aprovar !== "boolean" || !Number.isInteger(versao)) return { erro: "Resposta inválida." };
   const { error } = await (await supabaseServidor()).rpc("public_respond", { p_token: token, p_approve: aprovar, p_version: versao });
   if (error) return { erro: mensagemErro(error) };
-  revalidatePath(`/o/${token}`);
+  revalidatePath(`/orcamento/${token}`);
   return {};
 }
 

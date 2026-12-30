@@ -1,26 +1,35 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Cores } from "@/lib/veiculos/desenho";
 import { carro, type Material, type Ponto } from "@/lib/veiculos/geometria";
 import type { Categoria } from "@/lib/veiculos/tipos";
 
-const BASE: Record<Material, string> = { lata: "#eceef1", vidro: "#26343f", farol: "#fff4c8", lanterna: "#b3252b", preto: "#24272c", placa: "#dfe2e6" };
-type Alvo = { chave: string; malha: THREE.Mesh; base: string };
+const BASE: Record<Material, string> = { lata: "#e9ecef", vidro: "#0d151c", farol: "#e8f0f6", lanterna: "#a5121b", preto: "#16181c", placa: "#e6e8eb", cromo: "#9aa1ab" };
+type Tinta = { quantas: { value: number }; tons: { value: THREE.Color[] } };
+type Alvo = { chave: string; tinta: Tinta; base: string };
 type Props = { categoria: Categoria; cores: Cores; aoTocar?: (chave: string) => void; aoFalhar: () => void };
 
-/** Pinta os triângulos; várias cores viram faixas diagonais, como no desenho 2D. */
+/** Material cuja cor pode ser única ou em faixas diagonais nítidas, como no desenho 2D. */
+function material(base: string, op: THREE.MeshPhysicalMaterialParameters): [THREE.MeshPhysicalMaterial, Tinta] {
+  const tinta: Tinta = { quantas: { value: 1 }, tons: { value: Array.from({ length: 6 }, () => new THREE.Color(base)) } };
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, ...op });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.quantas = tinta.quantas; s.uniforms.tons = tinta.tons;
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLocal;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vLocal;\nuniform int quantas;\nuniform vec3 tons[6];")
+      .replace("#include <color_fragment>", `int qual = 0;
+        if (quantas > 1) qual = int(mod(floor((vLocal.x + vLocal.y + vLocal.z * 0.6) / 8.0), float(quantas)));
+        for (int i = 0; i < 6; i++) if (i == qual) diffuseColor.rgb = tons[i];`);
+  };
+  m.customProgramCacheKey = () => "faixas";
+  return [m, tinta];
+}
 function pintar(a: Alvo, cores: string[] | undefined) {
-  const g = a.malha.geometry, pos = g.getAttribute("position"), n = pos.count, dados = new Float32Array(n * 3);
-  const lista = (cores?.length ? cores : [a.base]).map((c) => new THREE.Color(c));
-  for (let i = 0; i < n; i += 3) {
-    let s = 0;
-    for (let k = 0; k < 3; k++) s += pos.getX(i + k) + pos.getY(i + k) + (Math.abs(pos.getX(0) - pos.getX(n - 1)) < 30 ? pos.getZ(i + k) : 0);
-    const c = lista[lista.length === 1 ? 0 : (((Math.floor(s / 3 / 9) % lista.length) + lista.length) % lista.length)];
-    for (let k = 0; k < 3; k++) c.toArray(dados, (i + k) * 3);
-  }
-  g.setAttribute("color", new THREE.BufferAttribute(dados, 3));
+  const l = (cores?.length ? cores : [a.base]).slice(0, 6);
+  a.tinta.quantas.value = l.length; l.forEach((c, i) => a.tinta.tons.value[i].set(c));
 }
 
 function superficie(m: Ponto[][]) {
@@ -28,8 +37,7 @@ function superficie(m: Ponto[][]) {
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(m.flat(2)), 3));
   for (let i = 0; i < nu - 1; i++) for (let j = 0; j < nv - 1; j++) { const a = i * nv + j; idx.push(a, a + nv, a + 1, a + 1, a + nv, a + nv + 1); }
   g.setIndex(idx); g.computeVertexNormals();
-  const solto = g.toNonIndexed(); g.dispose();
-  return solto;
+  return g;
 }
 
 export default function Veiculo3D({ categoria, cores, aoTocar, aoFalhar }: Props) {
@@ -48,25 +56,32 @@ export default function Veiculo3D({ categoria, cores, aoTocar, aoFalhar }: Props
     render.domElement.style.touchAction = "none";
     const c = carro(categoria), mundo = new THREE.Scene(), grupo = new THREE.Group();
     grupo.position.set(-c.L / 2, 0, 0); mundo.add(grupo);
-    mundo.add(new THREE.HemisphereLight("#ffffff", "#50555f", 2.1));
-    for (const [x, y, z, f] of [[-400, 500, 350, 1.9], [420, 420, -380, 1.3], [0, 260, 600, 0.7]]) { const l = new THREE.DirectionalLight("#ffffff", f); l.position.set(x, y, z); mundo.add(l); }
-    const descartar: { dispose: () => void }[] = [], alvos: Alvo[] = [];
-    const lata = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.38, metalness: 0.08 });
-    const vidro = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.12, metalness: 0.35 });
-    const borracha = new THREE.MeshStandardMaterial({ color: "#1a1c20", roughness: 0.9 }), traco = new THREE.LineBasicMaterial({ color: "#2b2f36" });
-    descartar.push(lata, vidro, borracha, traco);
-    const somar = (chave: string | null, g: THREE.BufferGeometry, base: string, mat: THREE.Material) => {
-      const malha = new THREE.Mesh(g, mat); malha.userData.chave = chave; grupo.add(malha); descartar.push(g);
-      const alvo = { chave: chave ?? "", malha, base }; pintar(alvo, undefined); if (chave) alvos.push(alvo);
+    const pmrem = new THREE.PMREMGenerator(render), sala = new RoomEnvironment(), reflexo = pmrem.fromScene(sala, 0.03);
+    mundo.environment = reflexo.texture; mundo.environmentIntensity = 0.42; pmrem.dispose(); sala.dispose();
+    render.toneMapping = THREE.NeutralToneMapping; render.toneMappingExposure = 0.95;
+    for (const [x, y, z, f] of [[-400, 500, 350, 1.35], [420, 420, -380, 0.8], [0, 260, 600, 0.45]]) { const l = new THREE.DirectionalLight("#ffffff", f); l.position.set(x, y, z); mundo.add(l); }
+    const descartar: { dispose: () => void }[] = [reflexo], alvos: Alvo[] = [];
+    const TIPO: Record<Material, THREE.MeshPhysicalMaterialParameters> = {
+      lata: { roughness: 0.42, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08 }, vidro: { roughness: 0.05, metalness: 0.2, clearcoat: 1 },
+      farol: { roughness: 0.08, metalness: 0.35, clearcoat: 1 }, lanterna: { roughness: 0.15, clearcoat: 1 }, preto: { roughness: 0.75 }, placa: { roughness: 0.6 }, cromo: { roughness: 0.25, metalness: 0.8 },
+    };
+    const borracha = new THREE.MeshStandardMaterial({ color: "#131518", roughness: 0.92 }), traco = new THREE.LineBasicMaterial({ color: "#15181d" }), vinco = new THREE.LineBasicMaterial({ color: "#59606b", transparent: true, opacity: 0.5 });
+    descartar.push(borracha, traco, vinco);
+    const somar = (chave: string | null, g: THREE.BufferGeometry, tipo: Material, base = BASE[tipo]) => {
+      const [mat, tinta] = material(base, TIPO[tipo]), malha = new THREE.Mesh(g, mat); malha.userData.chave = chave; grupo.add(malha); descartar.push(g, mat);
+      const alvo = { chave: chave ?? "", tinta, base }; pintar(alvo, undefined); if (chave) alvos.push(alvo);
       return malha;
     };
+    const linha = (pts: Ponto[], fechada: boolean, m: THREE.LineBasicMaterial) => {
+      const g = new THREE.BufferGeometry().setFromPoints(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))); descartar.push(g);
+      grupo.add(fechada ? new THREE.LineLoop(g, m) : new THREE.Line(g, m));
+    };
     for (const q of c.paineis) {
-      somar(q.decorativo ? null : q.chave, superficie(q.malha), BASE[q.material], q.material === "vidro" ? vidro : lata);
+      somar(q.decorativo ? null : q.chave, superficie(q.malha), q.material);
       const u = q.malha.length - 1, v = q.malha[0].length - 1;
-      const borda = [...q.malha.map((l) => l[0]), ...q.malha[u], ...q.malha.map((l) => l[v]).reverse(), ...[...q.malha[0]].reverse()];
-      const g = new THREE.BufferGeometry().setFromPoints(borda.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-      descartar.push(g); grupo.add(new THREE.LineLoop(g, traco));
+      linha([...q.malha.map((l) => l[0]), ...q.malha[u], ...q.malha.map((l) => l[v]).reverse(), ...[...q.malha[0]].reverse()], true, traco);
     }
+    for (const l of c.linhas) linha(l.pts, false, vinco);
     const caixaEscura = (x0: number, x1: number, y0: number, y1: number, w: number) => {
       const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, w); descartar.push(g);
       const m = new THREE.Mesh(g, borracha); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); grupo.add(m);
@@ -75,20 +90,19 @@ export default function Veiculo3D({ categoria, cores, aoTocar, aoFalhar }: Props
     caixaEscura(14, c.L - 14, c.piso + 2, c.piso + 14, c.W * 0.72);
     caixaEscura(rf.x - 40, rt.x + 30, c.piso + 10, Math.min(c.piso + 38, c.H * 0.42), c.W * 0.6);
     for (const r of c.rodas) {
-      const pneu = new THREE.CylinderGeometry(r.raio, r.raio, 20, 40).rotateX(Math.PI / 2).toNonIndexed();
-      const aro = new THREE.CylinderGeometry(r.raio * 0.68, r.raio * 0.68, 21.5, 32).rotateX(Math.PI / 2).toNonIndexed();
-      const m = somar(null, pneu, "#1a1c20", lata); m.userData.chave = r.chave; m.position.set(r.x, r.y, r.z);
-      somar(r.chave, aro, "#c5c9d0", lata).position.set(r.x, r.y, r.z);
-      for (let k = 0; k < 5; k++) {
-        const g = new THREE.BoxGeometry(r.raio * 0.2, r.raio * 0.34, 22.5); descartar.push(g);
-        const b = new THREE.Mesh(g, borracha), a = (k / 5) * 2 * Math.PI;
-        b.position.set(r.x + Math.cos(a) * r.raio * 0.42, r.y + Math.sin(a) * r.raio * 0.42, r.z); b.rotation.z = a - Math.PI / 2; b.userData.chave = r.chave; grupo.add(b);
+      const fora = Math.sign(r.z), face = r.z + fora * 10.5, pneu = new THREE.TorusGeometry(r.raio * 0.83, r.raio * 0.19, 14, 48).scale(1, 1, 1.75);
+      const mp = new THREE.Mesh(pneu, borracha); mp.position.set(r.x, r.y, r.z); mp.userData.chave = r.chave; grupo.add(mp); descartar.push(pneu);
+      const fundo = new THREE.CylinderGeometry(r.raio * 0.74, r.raio * 0.74, 14, 40).rotateX(Math.PI / 2);
+      const mf = new THREE.Mesh(fundo, borracha); mf.position.set(r.x, r.y, r.z); mf.userData.chave = r.chave; grupo.add(mf); descartar.push(fundo);
+      somar(r.chave, new THREE.TorusGeometry(r.raio * 0.69, r.raio * 0.045, 10, 48), "cromo", "#c9ced6").position.set(r.x, r.y, face - fora * 1.5);
+      for (let k = 0; k < 5; k++) for (const lado of [-1, 1]) {
+        const a = (k / 5) * 2 * Math.PI + Math.PI / 2, g = new THREE.BoxGeometry(r.raio * 0.6, r.raio * 0.085, 3);
+        const b = somar(r.chave, g, "cromo", "#c9ced6"), d = a + lado * 0.17;
+        b.position.set(r.x + Math.cos(d) * r.raio * 0.38, r.y + Math.sin(d) * r.raio * 0.38, face - fora * 2.5); b.rotation.z = a - lado * 0.02;
       }
+      const cubo = somar(r.chave, new THREE.CylinderGeometry(r.raio * 0.13, r.raio * 0.15, 4, 24).rotateX(Math.PI / 2), "cromo", "#aab0ba"); cubo.position.set(r.x, r.y, face - fora * 2);
     }
-    for (const e of c.espelhos) {
-      const g = new THREE.SphereGeometry(1, 20, 14).scale(e.r[0], e.r[1], e.r[2]).toNonIndexed();
-      somar(e.chave, g, BASE.lata, lata).position.set(...e.c);
-    }
+    for (const e of c.espelhos) somar(e.chave, new THREE.SphereGeometry(1, 24, 16).scale(e.r[0], e.r[1], e.r[2]), "lata").position.set(...e.c);
     const sombra = new THREE.CircleGeometry(1, 48), matSombra = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.35 });
     const s = new THREE.Mesh(sombra, matSombra); s.rotation.x = -Math.PI / 2; s.scale.set(c.L * 0.56, c.W * 0.72, 1); mundo.add(s); descartar.push(sombra, matSombra);
 
@@ -132,7 +146,7 @@ export default function Veiculo3D({ categoria, cores, aoTocar, aoFalhar }: Props
   const botao = "grid size-11 place-items-center rounded-xl border border-white/30 bg-black/50 text-lg font-bold text-white";
   return (
     <div className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#34373e] to-[#111214]">
-      <div ref={caixa} className="h-72 w-full sm:h-96" role="img" aria-label="Modelo 3D do veículo. Arraste para girar." />
+      <div ref={caixa} className="h-72 w-full sm:h-96 lg:h-[28rem]" role="img" aria-label="Modelo 3D do veículo. Arraste para girar." />
       <div className="absolute right-2 top-2 flex flex-col gap-2">
         <button type="button" className={botao} aria-label="Aproximar" onClick={() => cena.current?.zoom(0.8)}>+</button>
         <button type="button" className={botao} aria-label="Afastar" onClick={() => cena.current?.zoom(1.25)}>−</button>

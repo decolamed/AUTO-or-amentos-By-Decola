@@ -15,7 +15,7 @@ export default async function Equipe() {
   if (membros.error || convites?.error) throw new Error("Não foi possível carregar a equipe.");
   const ativos = (convites?.data ?? []).filter((c) => c.uses < c.max_uses);
   return (
-    <>
+    <div className="max-w-3xl space-y-5">
       <h1 className="font-titulo text-3xl font-bold">Equipe</h1>
       <section className="cartao">
         <ul className="divide-y divide-linha">
@@ -76,6 +76,6 @@ export default async function Equipe() {
           )}
         </>
       )}
-    </>
+    </div>
   );
 }

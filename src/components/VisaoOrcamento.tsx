@@ -6,8 +6,17 @@ import { Cor, Legenda } from "./Partes";
 export function VisaoOrcamento({ doc, semFotos }: { doc: Documento; semFotos?: boolean }) {
   const { orcamento: o, categorias } = doc, pecas = doc.pecas.filter((p) => p.services.length), cat = new Map(categorias.map((c) => [c.id, c]));
   const veiculo = [o.brand, o.model].filter(Boolean).join(" ") || "Veículo não informado";
+  const fotos = !semFotos && doc.fotos.length > 0 && (
+        <section className="cartao"><h2 className="titulo mb-3">Fotografias</h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{doc.fotos.map((f) => {
+            const nome = nomeDaPeca(f.part_key, doc.pecas) + (f.caption ? `: ${f.caption}` : "");
+            // eslint-disable-next-line @next/next/no-img-element
+            return <li key={f.id}><a href={f.url} target="_blank" rel="noopener noreferrer"><img src={f.url} alt={nome} loading="lazy" className="aspect-4/3 w-full rounded-xl bg-zinc-200 object-contain" /></a><p className="mt-1 text-sm">{nome}</p></li>;
+          })}</ul></section>
+      );
   return (
-    <>
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="space-y-5">
       <section className="cartao grid gap-4 sm:grid-cols-2">
         <div><h2 className="text-sm font-medium text-apoio">Cliente</h2><p className="text-lg font-semibold">{o.client_name || "Não informado"}</p>{o.client_phone && <p>{o.client_phone}</p>}</div>
         <div><h2 className="text-sm font-medium text-apoio">Veículo</h2><p className="text-lg font-semibold">{veiculo}</p>
@@ -18,6 +27,9 @@ export function VisaoOrcamento({ doc, semFotos }: { doc: Documento; semFotos?: b
         <MapaVeiculo categoria={categoriaDe(o.vehicle_category)} cores={coresDasPecas(pecas, categorias)} />
         <Legenda itens={legenda(pecas, categorias)} />
       </section>
+      {fotos}
+      </div>
+      <div className="space-y-5">
       <section className="cartao">
         <h2 className="titulo mb-3">Serviços por peça</h2>
         {!pecas.length && <p className="text-apoio">Nenhum serviço adicionado.</p>}
@@ -52,14 +64,7 @@ export function VisaoOrcamento({ doc, semFotos }: { doc: Documento; semFotos?: b
           {o.notes && <div><h2 className="font-semibold">Observações</h2><p className="whitespace-pre-line">{o.notes}</p></div>}
         </section>
       )}
-      {!semFotos && doc.fotos.length > 0 && (
-        <section className="cartao"><h2 className="titulo mb-3">Fotografias</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{doc.fotos.map((f) => {
-            const nome = nomeDaPeca(f.part_key, doc.pecas) + (f.caption ? `: ${f.caption}` : "");
-            // eslint-disable-next-line @next/next/no-img-element
-            return <li key={f.id}><a href={f.url} target="_blank" rel="noopener noreferrer"><img src={f.url} alt={nome} loading="lazy" className="aspect-4/3 w-full rounded-xl bg-fundo object-cover" /></a><p className="mt-1 text-sm">{nome}</p></li>;
-          })}</ul></section>
-      )}
-    </>
+      </div>
+    </div>
   );
 }

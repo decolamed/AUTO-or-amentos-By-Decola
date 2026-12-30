@@ -26,12 +26,12 @@ export default async function Servicos() {
   };
   const inativos = lista.filter((x) => !x.active);
   return (
-    <>
+    <div className="max-w-3xl space-y-5">
       <h1 className="font-titulo text-3xl font-bold">Serviços</h1>
       <p className="text-apoio">O valor é informado em cada orçamento. Serviços criados durante um orçamento também entram aqui.</p>
       <section className="cartao"><details><summary className="titulo cursor-pointer">Novo serviço</summary><Formulario className="mt-4 space-y-4" acao={salvarServico} botao="Adicionar">{campos()}</Formulario></details></section>
       <ul className="cartao divide-y divide-linha py-1">{lista.filter((x) => x.active).map(linha)}</ul>
       {inativos.length > 0 && <section className="cartao"><details><summary className="cursor-pointer font-semibold">Desativados ({inativos.length})</summary><ul className="divide-y divide-linha">{inativos.map(linha)}</ul></details></section>}
-    </>
+    </div>
   );
 }

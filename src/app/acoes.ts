@@ -71,7 +71,7 @@ export async function criarOficina(_: Estado, f: FormData): Promise<Estado> {
   const { data, error } = await supabase.rpc("create_organization", { p_name: texto(f, "nome") });
   if (error) return { erro: mensagem(error) };
   await ativar(data as string);
-  redirect("/configuracoes");
+  redirect("/");
 }
 
 export async function aceitarConvite(_: Estado, f: FormData): Promise<Estado> {
@@ -184,4 +184,66 @@ export async function mudarSenha(_: Estado, f: FormData): Promise<Estado> {
   const { error } = await supabase.auth.updateUser({ password: nova });
   if (error) return { erro: error.code === "same_password" ? "Escolha uma senha diferente da atual." : error.code === "weak_password" ? "Escolha uma senha mais forte." : GENERICO };
   return { ok: "Senha alterada." };
+}
+
+export async function sairDaOficina(_: Estado, f: FormData): Promise<Estado> {
+  const { supabase, usuario } = await contexto();
+  const { data, error } = await supabase.from("organization_members").delete()
+    .eq("user_id", usuario.id).eq("organization_id", texto(f, "id")).select("user_id");
+  if (error) return { erro: error.code === "P0001" ? "Você é o único gerente. Coloque outra pessoa como gerente, em Equipe, antes de sair." : mensagem(error) };
+  if (!data.length) return { erro: GENERICO };
+  (await cookies()).delete(COOKIE_OFICINA);
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export async function apagarConta(_: Estado, f: FormData): Promise<Estado> {
+  const supabase = await supabaseServidor();
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return { erro: "Entre na sua conta de novo." };
+  let r: { ok?: boolean; erro?: string };
+  try {
+    const resposta = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/apagar-conta`, {
+      method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ senha: String(f.get("senha_apagar") ?? "") }),
+    });
+    r = await resposta.json();
+  } catch {
+    return { erro: GENERICO };
+  }
+  if (!r.ok) return { erro: r.erro ?? GENERICO };
+  await supabase.auth.signOut({ scope: "local" });
+  (await cookies()).delete(COOKIE_OFICINA);
+  redirect("/entrar");
+}
+
+export async function concluirApresentacao(): Promise<void> {
+  const { supabase, usuario } = await contexto();
+  const { error } = await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", usuario.id);
+  if (error) throw new Error("Não foi possível continuar.");
+  revalidatePath("/", "layout");
+}
+
+const CAMPOS_GUIADOS = ["name", "phone", "whatsapp", "address", "email", "brand_color", "budget_prefix", "share_message", "default_notes"];
+/** Cadastro guiado: cada resposta é salva na hora. */
+export async function salvarResposta(campo: string, valor: string): Promise<{ erro?: string }> {
+  const { supabase, oficina, usuario, gerente } = await contexto();
+  let v: string | null = String(valor).trim();
+  if (campo === "full_name") {
+    if (v.length < 2 || v.length > 120) return { erro: "Escreva seu nome." };
+    const { error } = await supabase.from("profiles").update({ full_name: v }).eq("id", usuario.id);
+    if (error) return { erro: mensagem(error) };
+  } else {
+    if (!gerente || !CAMPOS_GUIADOS.includes(campo)) return { erro: "Só o gerente pode mudar as informações da oficina." };
+    if (campo === "name" && (v.length < 2 || v.length > 80)) return { erro: "O nome precisa ter de 2 a 80 letras." };
+    if (campo === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { erro: "Confira o e-mail." };
+    if ((campo === "phone" || campo === "whatsapp") && v && !/^\d{10,13}$/.test(v.replace(/\D/g, ""))) return { erro: "Escreva o número com DDD." };
+    if (campo === "budget_prefix") { v = v.toUpperCase(); if (!/^[A-Z0-9]{1,6}$/.test(v)) return { erro: "Use de 1 a 6 letras ou números." }; }
+    if (campo === "brand_color" && !/^#[0-9a-f]{6}$/i.test(v)) return { erro: "Cor inválida." };
+    const { data, error } = await supabase.from("organizations").update({ [campo]: v || null }).eq("id", oficina.id).select("id");
+    if (error) return { erro: error.code === "23514" ? "O texto está longo demais." : mensagem(error) };
+    if (!data.length) return { erro: "Você não tem mais permissão para isso." };
+  }
+  revalidatePath("/", "layout");
+  return {};
 }

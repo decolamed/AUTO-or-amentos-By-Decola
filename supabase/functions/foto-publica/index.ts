@@ -5,7 +5,7 @@ Deno.serve(async (req) => {
   const vazio = (status: number) => new Response(null, { status });
   if (req.method !== "POST") return vazio(405);
   const { token, foto } = (await req.json().catch(() => ({}))) as { token?: string; foto?: string };
-  if (!/^[0-9a-f]{64}$/.test(token ?? "") || !/^[0-9a-f-]{36}$/.test(foto ?? "")) return vazio(404);
+  if (!/^\d{4,9}-[a-z0-9]{8}$/.test(token ?? "") || !/^[0-9a-f-]{36}$/.test(foto ?? "")) return vazio(404);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: caminho, error } = await admin.rpc("public_photo_path", { p_token: token, p_photo: foto });
   if (error) { console.error(error.message); return vazio(500); }

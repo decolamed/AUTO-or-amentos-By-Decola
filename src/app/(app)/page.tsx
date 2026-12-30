@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AoVivo } from "@/components/AoVivo";
+import { Icone } from "@/components/Icone";
 import { ItemOrcamento } from "@/components/ItemOrcamento";
 import { Pendentes } from "@/components/Pendentes";
 import { contexto, urlLogo } from "@/lib/contexto";
@@ -17,32 +18,39 @@ export default async function Inicio() {
   if (recentes.error || contagem.error || respostas.error) throw new Error("Não foi possível carregar o início.");
   const n = Object.fromEntries((contagem.data as { status: string; total: number }[]).map((c) => [c.status, c.total]));
   const lista = recentes.data as unknown as ItemLista[];
+  const faltando = [!logo && "logo", !(oficina.phone || oficina.whatsapp) && "telefone", !oficina.address && "endereço"].filter(Boolean);
   return (
     <>
       <AoVivo org={oficina.id} />
-      <section className="flex flex-col items-center gap-4 rounded-2xl bg-grafite p-5 text-white sm:flex-row sm:justify-between">
+      <section className="flex items-center justify-between gap-4 rounded-3xl bg-linear-to-br from-[#2a2d33] to-carvao p-5 text-white md:p-7">
+        <div className="min-w-0"><h1 className="font-titulo text-3xl font-bold md:text-4xl">Olá, {usuario.nome.split(" ")[0]}!</h1><p className="truncate text-zinc-300">{oficina.name}</p></div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {logo && <img src={logo} alt={`Logo da ${oficina.name}`} className="max-h-28 max-w-full object-contain sm:order-2 sm:max-w-60" />}
-        <div className="text-center sm:text-left"><h1 className="font-titulo text-3xl font-bold">Olá, {usuario.nome.split(" ")[0]}!</h1><p className="text-zinc-300">{oficina.name}</p></div>
+        {logo && <img src={logo} alt={`Logo da ${oficina.name}`} className="max-h-24 w-auto max-w-[50%] object-contain md:max-h-32" />}
       </section>
-      <Link href="/orcamentos/novo" className="flex min-h-24 items-center gap-5 rounded-2xl bg-marca px-6 text-white hover:bg-marca-escura">
-        <svg viewBox="0 0 24 24" className="size-10 shrink-0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden><path d="M12 4v16M4 12h16" /></svg>
-        <span><span className="block font-titulo text-3xl font-bold leading-tight">Novo orçamento</span><span className="text-sm">Cliente, veículo, peças e valores</span></span></Link>
-      <Pendentes org={oficina.id} />
-      {respostas.data.length > 0 && (
-        <section className="cartao"><h2 className="titulo mb-2">Respostas dos clientes</h2>
-          <ul className="divide-y divide-linha">{respostas.data.map((r) => {
-            const b = r.budgets as unknown as { code: string; client_name: string }, ok = r.kind === "client_approved";
-            return <li key={r.id}><Link href={`/orcamentos/${r.budget_id}`} className="flex min-h-14 items-center justify-between gap-3 py-2"><span><strong>{b.client_name}</strong> <span className={ok ? "font-semibold text-green-800" : "font-semibold text-marca-escura"}>{ok ? "aprovou" : "recusou"}</span> {b.code}</span><span className="whitespace-nowrap text-sm text-apoio">{dataHoraBR(r.created_at)}</span></Link></li>;
-          })}</ul></section>
-      )}
-      <ul className="grid grid-cols-3 gap-3 text-center">
-        {([["Em serviço", n.execution, "/acompanhamento", "text-amber-800"], ["Aprovados", n.approved, "/orcamentos?s=approved", "text-green-800"], ["Aguardando", n.sent, "/orcamentos?s=sent", "text-sky-900"]] as const).map(([nome, v, href, cor]) => (
-          <li key={nome}><Link href={href} className="cartao block px-2 py-4"><span className={`block font-titulo text-3xl font-bold tabular-nums ${cor}`}>{v ?? 0}</span><span className="text-sm font-medium">{nome}</span></Link></li>))}
-      </ul>
-      <section><div className="mb-3 flex items-center justify-between"><h2 className="titulo">Recentes</h2><Link href="/orcamentos" className="flex min-h-11 items-center font-semibold text-marca-escura underline">Ver todos</Link></div>
-        {lista.length ? <ul className="space-y-3">{lista.map((o) => <ItemOrcamento key={o.id} o={o} />)}</ul> : <p className="cartao text-apoio">Seus orçamentos vão aparecer aqui.</p>}</section>
-      {gerente && !oficina.address && <Link href="/configuracoes" className="cartao flex items-center justify-between gap-3 font-semibold">Complete o endereço da oficina para sair nos orçamentos<span aria-hidden>→</span></Link>}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <Link href="/orcamentos/novo" className="flex min-h-24 items-center gap-5 rounded-3xl bg-marca px-6 text-white shadow-lg shadow-red-900/20 transition-colors hover:bg-marca-escura">
+            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-white/18"><Icone nome="novo" grosso className="size-8" /></span>
+            <span><span className="block font-titulo text-3xl font-bold leading-tight">Novo orçamento</span><span className="text-sm">Cliente, veículo, peças e valores</span></span></Link>
+          <Pendentes org={oficina.id} />
+          <section><div className="mb-3 flex items-center justify-between"><h2 className="titulo">Recentes</h2><Link href="/orcamentos" className="flex min-h-11 items-center font-semibold text-marca-escura underline">Ver todos</Link></div>
+            {lista.length ? <ul className="grid gap-3">{lista.map((o) => <ItemOrcamento key={o.id} o={o} />)}</ul> : <p className="cartao text-apoio">Seus orçamentos vão aparecer aqui.</p>}</section>
+        </div>
+        <div className="order-first space-y-5 lg:order-none">
+          {gerente && faltando.length > 0 && <Link href="/cadastro-guiado" className="flex items-center gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><Icone nome="guia" className="size-7" /><span className="flex-1"><span className="block font-semibold">Complete o cadastro da oficina</span><span className="text-sm">Falta {faltando.join(", ")}.</span></span><Icone nome="seta" className="size-5" /></Link>}
+          <ul className="grid grid-cols-3 gap-3 text-center">
+            {([["Em serviço", n.execution, "/acompanhamento", "text-amber-800"], ["Aprovados", n.approved, "/orcamentos?s=approved", "text-green-800"], ["Aguardando", n.sent, "/orcamentos?s=sent", "text-sky-900"]] as const).map(([nome, v, href, cor]) => (
+              <li key={nome}><Link href={href} className="cartao block px-1 py-4 transition-shadow hover:shadow-md"><span className={`block font-titulo text-4xl font-bold tabular-nums ${cor}`}>{v ?? 0}</span><span className="text-sm font-medium">{nome}</span></Link></li>))}
+          </ul>
+          {respostas.data.length > 0 && (
+            <section className="cartao"><h2 className="titulo mb-2">Respostas dos clientes</h2>
+              <ul className="divide-y divide-linha">{respostas.data.map((r) => {
+                const b = r.budgets as unknown as { code: string; client_name: string }, ok = r.kind === "client_approved";
+                return <li key={r.id}><Link href={`/orcamentos/${r.budget_id}`} className="block py-3"><strong>{b.client_name}</strong> <span className={ok ? "font-semibold text-green-800" : "font-semibold text-marca-escura"}>{ok ? "aprovou" : "recusou"}</span> {b.code}<span className="block text-sm text-apoio">{dataHoraBR(r.created_at)}</span></Link></li>;
+              })}</ul></section>
+          )}
+        </div>
+      </div>
     </>
   );
 }

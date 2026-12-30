@@ -24,7 +24,7 @@ export const contexto = cache(async () => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/entrar");
   const [perfil, vinculos] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, onboarded_at").eq("id", user.id).single(),
     supabase.from("organization_members").select("role, organizations(*)").eq("user_id", user.id).order("created_at"),
   ]);
   if (vinculos.error) throw new Error("Não foi possível carregar a oficina.");
@@ -35,7 +35,7 @@ export const contexto = cache(async () => {
   const escolhida = (await cookies()).get(COOKIE_OFICINA)?.value;
   const ativa = oficinas.find((o) => o.oficina.id === escolhida) ?? oficinas[0];
   return {
-    supabase, usuario: { id: user.id, email: user.email ?? "", nome: perfil.data?.full_name || "Usuário" },
+    supabase, usuario: { id: user.id, email: user.email ?? "", nome: perfil.data?.full_name || "Usuário", apresentado: !!perfil.data?.onboarded_at },
     oficina: ativa.oficina, papel: ativa.papel, gerente: ativa.papel === "manager", oficinas,
   };
 });

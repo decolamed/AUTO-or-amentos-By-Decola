@@ -6,6 +6,7 @@ const texto = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"],
 const titulo = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], style: ["normal", "italic"], variable: "--fonte-titulo" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://autoorcamentos.vercel.app"),
   title: { default: "Auto Orçamentos", template: "%s | Auto Orçamentos" },
   description: "Orçamentos de funilaria e pintura, by Decola.",
   icons: { icon: "/icones/icone-192.png", apple: "/icones/icone-192.png" },
